@@ -4,7 +4,7 @@ All notable changes to `@inriver/inflow-react` are documented here. This project
 
 ## [Unreleased]
 
-## [4.0.0] - 2026-11-26
+## [4.0.0] - 2026-12-02
 
 ### Added
 - Added an optional `container` prop to `ThemedMenu` (library-facing).
