@@ -6,6 +6,9 @@ All notable changes to `@inriver/inflow-react` are documented here. This project
 
 ## [4.0.0] - 2026-11-26
 
+### Added
+- Added an optional `container` prop to `ThemedMenu` (library-facing).
+
 ### Removed
 - `ThemedButton` and `ThemedButtonProps`; use MUI `Button` inside `InflowProvider` (library-facing).
 - `ThemedTextField` and `ThemedTextFieldProps`; use MUI `TextField` inside `InflowProvider` (library-facing).
@@ -15,10 +18,10 @@ All notable changes to `@inriver/inflow-react` are documented here. This project
 
 ### Changed
 - Moved `InflowLocalizationProvider` to `@inriver/inflow-react/datetime/client`; `@inriver/inflow-react/datetime` remains server-safe. The package root and `/datetime/client` carry `'use client'` boundaries (so root exports, including `createInflowTheme` and tokens, are client-side in React Server Components) (library-facing).
-- Upgraded to MUI 9.6 (`@mui/material` 9.6.0, `@mui/icons-material` 9.6.0, `@mui/x-date-pickers` 9.18.0) and promoted the `react19-mui9.6` checkpoint (library-facing).
-- Added an optional `container` prop to `ThemedMenu` (library-facing).
+- Validated against MUI 9.6 (`@mui/material` 9.6.0, `@mui/icons-material` 9.6.0, `@mui/x-date-pickers` 9.18.0) and promoted the `react19-mui9.6` checkpoint; peer ranges (`@mui/material >=9.0.0 <10.0.0`, optional `@mui/x-date-pickers >=9.0.0 <10.0.0`) remain unchanged (library-facing).
 
 ### Fixed
+- Fixed `ThemedChatAccordion` summary font size under MUI 9.6 `AccordionSummary` (library-facing).
 - Fixed the `ThemedFileTypeIcon` CommonJS `SvgIcon` import (library-facing).
 - Fixed TypeScript `NodeNext` / `node16` declaration resolution with `.js` / `.cjs` relative specifiers and dual `.d.ts` / `.d.cts` exports (library-facing).
 - Showcase-only: fixed `DataTable` isolated row state, `readOnlyEdit`, and focus/edit decoupling.

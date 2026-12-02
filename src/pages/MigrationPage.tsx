@@ -1,63 +1,46 @@
-import { Alert, Card, CardContent, Container, List, ListItem, ListItemText, Stack, Typography } from '@mui/material';
-import { CodeBlock } from '../showcase/CodeBlock';
-
-const componentAfter = `import { Button, TextField } from '@mui/material';
-import { InflowProvider } from '@inriver/inflow-react';
-
-<InflowProvider>
-  <Button variant="contained">Save</Button>
-  <TextField label="Email address" />
-</InflowProvider>`;
-
-const datetimeImports = `import { formatDate, configureDateTime, dateColumn } from '@inriver/inflow-react/datetime';
-import { InflowLocalizationProvider } from '@inriver/inflow-react/datetime/client';`;
-
-const removed = [
-  {
-    label: 'ThemedButton / ThemedButtonProps',
-    description: 'Use Button from @mui/material inside InflowProvider.',
-  },
-  {
-    label: 'ThemedTextField / ThemedTextFieldProps',
-    description: 'Use TextField from @mui/material inside InflowProvider.',
-  },
-  {
-    label: 'createDefaultTheme / defaultTheme',
-    description: 'Use createInflowTheme / inflowTheme, or createTheme from @mui/material/styles for an unthemed baseline.',
-  },
-  {
-    label: 'ThemedChatPanel onSend',
-    description: 'Use onSendMessage(text), which receives the composed text. Adapt no-argument handlers as needed.',
-  },
-];
+import { Button, Card, CardContent, Container, Stack, Typography } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
+import { ThemedChip } from '../components/themed';
 
 export function MigrationPage() {
   return (
     <Container maxWidth="lg" sx={{ py: 2 }}>
       <Stack spacing={4}>
-        <Typography variant="h3">Migration</Typography>
-        <Typography variant="body1">
-          What to change when upgrading to Inflow 4.0.0. See the changelog for the full list of releases.
-        </Typography>
+        <Stack spacing={1.5}>
+          <Typography variant="h3">Migration</Typography>
+          <Typography variant="body1">
+            Major-version upgrade guides for @inriver/inflow-react. Each guide includes before-and-after code examples
+            and a raw Markdown companion for AI coding agents.
+          </Typography>
+        </Stack>
 
         <Card variant="outlined">
           <CardContent>
             <Stack spacing={2}>
-              <Typography variant="h5">Removed APIs</Typography>
-              <Alert severity="warning">These APIs were removed in 4.0.0.</Alert>
-              <List disablePadding>
-                {removed.map((item) => (
-                  <ListItem key={item.label} disableGutters>
-                    <ListItemText primary={item.label} secondary={item.description} />
-                  </ListItem>
-                ))}
-              </List>
+              <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+                <ThemedChip label="Latest" size="small" color="primary" />
+                <ThemedChip label="react19-mui9.6" size="small" variant="outlined" />
+              </Stack>
+              <Typography variant="h5">Inflow 3.x to 4.0.0</Typography>
               <Typography variant="body1">
-                ThemedButton&apos;s inflowVariant has no direct MUI prop equivalent. Choose Button
-                variant="contained", variant="outlined", or variant="text" as appropriate; the Inflow
-                theme styles MUI components inside InflowProvider.
+                Removes deprecated ThemedButton, ThemedTextField, createDefaultTheme, defaultTheme, and ThemedChatPanel
+                onSend; moves InflowLocalizationProvider to @inriver/inflow-react/datetime/client; adds RSC
+                &apos;use client&apos; boundaries; and ships dual NodeNext .d.ts/.d.cts declarations.
               </Typography>
-              <CodeBlock code={componentAfter} language="tsx" />
+              <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap' }}>
+                <Button component={RouterLink} to="/migration/v3-to-v4" variant="contained">
+                  Open 3.x to 4.0.0 guide
+                </Button>
+                <Button
+                  component="a"
+                  href={`${import.meta.env.BASE_URL}migration-v3-to-v4.md`}
+                  target="_blank"
+                  rel="noreferrer"
+                  variant="outlined"
+                >
+                  Raw Markdown for AI agents
+                </Button>
+              </Stack>
             </Stack>
           </CardContent>
         </Card>
@@ -65,34 +48,18 @@ export function MigrationPage() {
         <Card variant="outlined">
           <CardContent>
             <Stack spacing={2}>
-              <Typography variant="h5">Date and time entry points</Typography>
-              <Typography variant="body1">
-                Preferences, formatters, and grid column fragments remain on the server-safe
-                @inriver/inflow-react/datetime entry. InflowLocalizationProvider moved to
-                @inriver/inflow-react/datetime/client for MUI X pickers. The package root and
-                /datetime/client carry &apos;use client&apos; boundaries, so root exports (including
-                createInflowTheme and token objects) are client-side in React Server Components;
-                import /datetime and /ag-grid on the server, and keep /datetime and
-                /datetime/client in the same module format (ESM or CJS) when sharing configureDateTime state.
-              </Typography>
-              <CodeBlock code={datetimeImports} language="tsx" />
-              <Typography variant="body1">
-                The server-safe entry needs dayjs; picker rendering also needs @mui/x-date-pickers.
-                On the server, pass request-specific options to formatters or provider props instead
-                of calling configureDateTime per request, since it changes module-wide state.
-              </Typography>
-            </Stack>
-          </CardContent>
-        </Card>
-
-        <Card variant="outlined">
-          <CardContent>
-            <Stack spacing={2}>
-              <Typography variant="h5">TypeScript and compatibility checkpoint</Typography>
-              <Typography variant="body1">
-                NodeNext and Node16 resolution use dual .d.ts and .d.cts exports for ESM and
-                CommonJS. The current React 19 / MUI 9.6 checkpoint is react19-mui9.6.
-              </Typography>
+              <Typography variant="h5">Additional resources</Typography>
+              <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap' }}>
+                <Button component={RouterLink} to="/changelog" variant="text">
+                  Changelog
+                </Button>
+                <Button component={RouterLink} to="/llms" variant="text">
+                  llms.txt index
+                </Button>
+                <Button component={RouterLink} to="/cli" variant="text">
+                  CLI docs (inflow docs migration)
+                </Button>
+              </Stack>
             </Stack>
           </CardContent>
         </Card>

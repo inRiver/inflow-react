@@ -63,7 +63,7 @@ dist-tag: react19-mui7.3
 peer range: @mui/material >=7.0.0 <8.0.0
 ```
 
-The MUI range is intentionally narrow. If a MUI minor or major changes component behavior, that should be validated as a new checkpoint instead of silently affecting existing apps.
+The `react19-mui9.6` checkpoint is the validated MUI 9.6 target; the peer dependency range remains `@mui/material >=9.0.0 <10.0.0`. If a MUI minor or major changes component behavior, that should be validated as a new checkpoint instead of silently affecting existing apps.
 
 Examples of checkpoints:
 

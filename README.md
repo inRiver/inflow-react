@@ -4,7 +4,7 @@ Shared Inflow React and MUI theme, design tokens, and themed components for Inri
 
 [![npm version](https://img.shields.io/npm/v/@inriver/inflow-react.svg)](https://www.npmjs.com/package/@inriver/inflow-react) [![license](https://img.shields.io/npm/l/@inriver/inflow-react.svg)](./LICENSE) [![React 19](https://img.shields.io/badge/React-19-61dafb)](https://react.dev/) [![MUI 9](https://img.shields.io/badge/MUI-9-007fff)](https://mui.com/) [![status: beta](https://img.shields.io/badge/status-beta-blue)](https://github.com/inRiver/inflow-react/issues)
 
-[Live showcase](https://inriver.github.io/inflow-react/) · [npm package](https://www.npmjs.com/package/@inriver/inflow-react)
+[Live showcase](https://inriver.github.io/inflow-react/) · [v3 → v4 Migration guide](https://inriver.github.io/inflow-react/#/migration/v3-to-v4) · [npm package](https://www.npmjs.com/package/@inriver/inflow-react)
 
 > **Beta:** Public APIs follow Semantic Versioning: backward-compatible fixes use patch releases, backward-compatible additions use minor releases, and breaking API or peer-baseline changes require a major release. Light and dark modes are both enabled. Report bugs, rough edges, and requests through [GitHub Issues](https://github.com/inRiver/inflow-react/issues).
 
@@ -125,9 +125,9 @@ Most public exports are available from `@inriver/inflow-react`; AG Grid theme pa
 | Provider | `InflowProvider`, `InflowProviderProps` | `@inriver/inflow-react` |
 | Theme factories | `createInflowTheme`, `getInflowPalette`, `getInflowTokensForMode` | `@inriver/inflow-react` |
 | Theme instances | `inflowTheme` | `@inriver/inflow-react` |
-| Theme tokens | `inflowTokens`, `inflowCustomColors`, `inflowSpacing` | `@inriver/inflow-react` |
+| Theme tokens | `inflowTokens`, `inflowCustomColors`, `inflowSpacing`, `inflowFileTypeColors`, `inflowFileTypeExtensions`, `normalizeFileExtension`, `InflowFileTypeFamily` | `@inriver/inflow-react` |
 | Theme flags & types | `INFLOW_DARK_MODE_ENABLED`, `InflowColorMode` | `@inriver/inflow-react` |
-| Components | `ThemedAccordion`, `ThemedAlert`, `ThemedAppNav` (+ `ThemedAppNavPlaceholder`), `ThemedAvatar` (+ `ThemedAvatarGroup`), `ThemedBadge`, `ThemedBreadcrumbs`, `ThemedCard`, `ThemedChatPanel`, `ThemedChip`, `ThemedDetailPanel` (+ `ThemedDetailPanelSection`), `ThemedDialog`, `ThemedFileTypeIcon`, `ThemedMenu`, `ThemedPageHeader`, `ThemedRightPanel`, `ThemedStepper`, `ThemedTable`, `ThemedTabs` (+ `ThemedTabPanel`), `ThemedToast`, plus their prop types and `Column` | `@inriver/inflow-react` |
+| Components | `ThemedAccordion`, `ThemedAlert`, `ThemedAppNav` (+ `ThemedAppNavPlaceholder`), `ThemedAvatar` (+ `ThemedAvatarGroup`), `ThemedBadge`, `ThemedBreadcrumbs`, `ThemedCard`, `ThemedChatAccordion`, `ThemedChatPanel`, `ThemedChip`, `ThemedDetailPageShell`, `ThemedDetailPanel` (+ `ThemedDetailPanelSection`), `ThemedDialog`, `ThemedFileTypeIcon`, `ThemedMenu`, `ThemedPageHeader`, `ThemedRightPanel`, `ThemedStepper`, `ThemedTable`, `ThemedTablePage`, `ThemedTabs` (+ `ThemedTabPanel`), `ThemedToast`, plus their prop types and `Column` | `@inriver/inflow-react` |
 | Autocomplete helpers | `renderCheckboxOption`, `renderRadioOption` | `@inriver/inflow-react` |
 | AG Grid theme params | `inflowGridThemeParams`, `inflowGridThemeParamsDark`, `InflowGridThemeParams` | `@inriver/inflow-react/ag-grid` |
 | Date and time preferences | `configureDateTime`, `getDateTimeFormats`, `DateTimeOptions`, `DateTimeFormats`, `DateTimeStyle`, `HourCycle` | `@inriver/inflow-react/datetime` |

@@ -585,14 +585,20 @@ const formatted: string = datetime.formatDateTime('2022-03-09T16:33:00', { local
 const gridColor: string = grid.inflowGridThemeParams.backgroundColor;
 // @ts-expect-error retired root export
 inflow.ThemedButton;
+// @ts-expect-error retired root export type
+type RetiredButtonProps = inflow.ThemedButtonProps;
 // @ts-expect-error retired root export
 inflow.ThemedTextField;
+// @ts-expect-error retired root export type
+type RetiredTextFieldProps = inflow.ThemedTextFieldProps;
 // @ts-expect-error retired root export
 inflow.createDefaultTheme;
 // @ts-expect-error retired root export
 inflow.defaultTheme;
 // @ts-expect-error client-only provider
 datetime.InflowLocalizationProvider;
+// @ts-expect-error client-only provider props
+type RetiredDateTimeProviderProps = datetime.InflowLocalizationProviderProps;
 // @ts-expect-error replaced by onSendMessage
 const chat: inflow.ThemedChatPanelProps = { onSend: () => {} };
 void [color, icon, provider, formatted, gridColor, chat, client.InflowLocalizationProvider];

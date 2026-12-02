@@ -81,7 +81,9 @@ describe('CLI manifest generator', () => {
     assert.equal(chatProps.includes('onSendMessage'), true);
     const migration = manifest.docs.migration;
     assert.match(migration, /In 4\.0\.0, deprecated ThemedButton, ThemedTextField, createDefaultTheme, defaultTheme and ThemedChatPanel onSend were removed\./);
-    assert.match(migration, /Use MUI Button and TextField, createInflowTheme and inflowTheme, and onSendMessage instead\./);
-    assert.match(migration, /InflowLocalizationProvider moved to @inriver\/inflow-react\/datetime\/client\./);
+    assert.match(migration, /Use MUI Button and TextField \(drop boolean inflowVariant on ThemedButton, keep variant\), createInflowTheme\/inflowTheme \(or createTheme \+ getInflowPalette\), and onSendMessage\(text\) instead\./);
+    assert.match(migration, /Move InflowLocalizationProvider to @inriver\/inflow-react\/datetime\/client/);
+    assert.match(migration, /#\/migration\/v3-to-v4/);
+    assert.match(migration, /migration-v3-to-v4\.md/);
   });
 });

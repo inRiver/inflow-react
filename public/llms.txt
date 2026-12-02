@@ -18,7 +18,8 @@ The server-safe `@inriver/inflow-react/datetime` entry needs only the optional p
 - [Design tokens](https://inriver.github.io/inflow-react/#/tokens): token and CSS variable reference.
 - [Import guidelines](https://inriver.github.io/inflow-react/#/guidelines): integration and versioning.
 - [Local assets](https://inriver.github.io/inflow-react/#/local-assets): font and icon setup.
-- [Migration](https://inriver.github.io/inflow-react/#/migration): upgrading and breaking changes.
+- [Migration](https://inriver.github.io/inflow-react/#/migration): upgrade hub and version guides.
+- [Migration: v3 to v4](https://inriver.github.io/inflow-react/#/migration/v3-to-v4): 3.x to 4.0.0 before/after upgrade guide ([raw Markdown](https://inriver.github.io/inflow-react/migration-v3-to-v4.md)).
 - [Accessibility](https://inriver.github.io/inflow-react/#/accessibility): accessibility guidance.
 - [Capitalization](https://inriver.github.io/inflow-react/#/capitalization): interface text casing.
 - [Content standards](https://inriver.github.io/inflow-react/#/content-standards): date and time formats and other value formatting.
@@ -29,7 +30,7 @@ The server-safe `@inriver/inflow-react/datetime` entry needs only the optional p
 
 ## Components and patterns
 
-Themed wrappers (for example ThemedCard, ThemedChip, ThemedDialog, ThemedTable, ThemedTabs, ThemedAlert) are thin, composable MUI wrappers exported from the package root. Pattern shells compose them into page shapes: `ThemedTablePage` (list/table pages with toolbar, loading and empty states) and `ThemedDetailPageShell` (detail views with a controlled right panel). Copy-paste page recipes live under the Patterns section of the component catalog. In 4.0.0, `ThemedButton`/`ThemedButtonProps` and `ThemedTextField`/`ThemedTextFieldProps` were removed — use MUI `Button`/`TextField` inside `InflowProvider`. `inflowVariant` has no direct MUI equivalent: choose `variant="contained"`, `"outlined"`, or `"text"`. Removed `createDefaultTheme`/`defaultTheme` are replaced by `createInflowTheme`/`inflowTheme`, or MUI `createTheme` for an unthemed baseline. The removed `ThemedChatPanel` `onSend` prop is replaced by `onSendMessage(text)`.
+Themed wrappers (for example ThemedCard, ThemedChip, ThemedDialog, ThemedTable, ThemedTabs, ThemedAlert) are thin, composable MUI wrappers exported from the package root. Pattern shells compose them into page shapes: `ThemedTablePage` (list/table pages with toolbar, loading and empty states) and `ThemedDetailPageShell` (detail views with a controlled right panel). Copy-paste page recipes live under the Patterns section of the component catalog. In 4.0.0, `ThemedButton`/`ThemedButtonProps` and `ThemedTextField`/`ThemedTextFieldProps` were removed — use MUI `Button`/`TextField` inside `InflowProvider`. `inflowVariant` on `ThemedButton` was a boolean styling override, not a variant selector: drop it and keep `variant` (`"contained"`, `"outlined"`, or `"text"`). (`ThemedChip` still supports `inflowVariant`.) Removed `createDefaultTheme`/`defaultTheme` are replaced by `createInflowTheme`/`inflowTheme` for full Inflow styling, or MUI `createTheme` for an unthemed baseline (add `inflow: getInflowPalette(mode)` if `palette.inflow` is needed). The removed `ThemedChatPanel` `onSend` prop is replaced by `onSendMessage(text)`.
 
 Date and time preferences, display formatters and grid column fragments are exported from `@inriver/inflow-react/datetime`; `InflowLocalizationProvider` is exported from `@inriver/inflow-react/datetime/client`. The root entry does not load the optional peers. NodeNext / Node16 consumers resolve dual `.d.ts` / `.d.cts` declarations through exports.
 
