@@ -15,6 +15,7 @@ import { CapitalizationPage } from '../pages/CapitalizationPage';
 import { ContentStandardsPage } from '../pages/ContentStandardsPage';
 import { AccessibilityPage } from '../pages/AccessibilityPage';
 import { MigrationPage } from '../pages/MigrationPage';
+import { MigrationV3ToV4Page } from '../pages/MigrationV3ToV4Page';
 import { ChangelogPage } from '../pages/ChangelogPage';
 import { GuidelinesPage } from '../pages/GuidelinesPage';
 import { LocalAssetsPage } from '../pages/LocalAssetsPage';
@@ -37,6 +38,7 @@ export const docsRoutes = [
   { path: 'content-standards', element: <ContentStandardsPage /> },
   { path: 'accessibility', element: <AccessibilityPage /> },
   { path: 'migration', element: <MigrationPage /> },
+  { path: 'migration/v3-to-v4', element: <MigrationV3ToV4Page /> },
   { path: 'guidelines', element: <GuidelinesPage /> },
   { path: 'local-assets', element: <LocalAssetsPage /> },
   { path: 'tokens', element: <TokensPage /> },

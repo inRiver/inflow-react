@@ -292,7 +292,7 @@ export const ComponentSidebar: React.FC<ComponentSidebarProps> = ({
           <ListItem disablePadding>
             <ListItemButton
               onClick={() => handleNavigate('/migration')}
-              selected={location.pathname === '/migration'}
+              selected={location.pathname === '/migration' || location.pathname.startsWith('/migration/')}
               sx={{
                 px: 2.5,
               }}
