@@ -4,6 +4,13 @@ All notable changes to `@inriver/inflow-react` are documented here. This project
 
 ## [Unreleased]
 
+### Added
+- Showcase-only: Autocomplete demo frame "Grouped options with a path (work areas)": a single-select list using `groupBy` headers, a breadcrumb on each row so same-named options can be told apart, and a search that also matches the path.
+
+### Changed
+- Showcase-only: the Autocomplete "Limit tags" demo renders the first two chips and a "+N" on one line with `renderValue`, so the field keeps the same height focused or not (`limitTags` wraps on focus).
+- Showcase-only: the Autocomplete "All States" examples sit in a grid with an equal gap between columns and rows.
+
 ## [4.0.0] - 2026-12-02
 
 ### Added

@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderWithInflow } from '../../test/renderWithInflow';
 import { AutocompleteDemo } from './AutocompleteDemo';
@@ -84,10 +85,19 @@ describe('AutocompleteDemo', { timeout: 20000 }, () => {
     options.forEach((option) => expect(within(option).getByRole('checkbox')).toBeInTheDocument());
   });
 
-  it('collapses extra chips with limitTags when the field is not focused', () => {
+  it('keeps the "+2" and the same two chips when the field is focused', () => {
     renderWithInflow(<AutocompleteDemo />);
 
+    const input = screen.getByLabelText('Many categories');
+    const root = input.closest('.MuiAutocomplete-inputRoot') as HTMLElement;
     expect(screen.getByText('+2')).toBeInTheDocument();
+    expect(root.querySelectorAll('.MuiChip-root')).toHaveLength(2);
+
+    fireEvent.focus(input);
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+
+    expect(screen.getByText('+2')).toBeInTheDocument();
+    expect(root.querySelectorAll('.MuiChip-root')).toHaveLength(2);
   });
 
   it('shows a loading state, then the options, when the async list opens', async () => {
@@ -118,5 +128,28 @@ describe('AutocompleteDemo', { timeout: 20000 }, () => {
     fireEvent.click(screen.getByRole('option', { name: 'Add "Pet supplies"' }));
 
     expect(input).toHaveValue('Pet supplies');
+  });
+
+  it('groups work areas under section headers and tells same-named rows apart by their path', () => {
+    renderWithInflow(<AutocompleteDemo />);
+
+    fireEvent.keyDown(screen.getByLabelText('Work areas'), { key: 'ArrowDown' });
+    const listbox = screen.getByRole('listbox');
+    ['Workflow', 'Team Work Areas', 'Completeness', 'Syndicate', 'Orchestrate'].forEach((section) =>
+      expect(within(listbox).getByText(section)).toBeInTheDocument(),
+    );
+    expect(within(listbox).getAllByRole('option').filter((option) => option.textContent?.endsWith('General'))).toHaveLength(5);
+    expect(within(listbox).getByText('Media › Incomplete Media')).toBeInTheDocument();
+  });
+
+  it('searches work areas by their path', async () => {
+    renderWithInflow(<AutocompleteDemo />);
+
+    const input = screen.getByLabelText('Work areas');
+    await userEvent.type(input, 'media general');
+
+    const options = within(screen.getByRole('listbox')).getAllByRole('option');
+    expect(options).toHaveLength(1);
+    expect(options[0]).toHaveTextContent('Media › Incomplete Media');
   });
 });
