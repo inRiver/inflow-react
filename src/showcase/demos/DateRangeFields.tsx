@@ -31,8 +31,8 @@ const show = (value: Dayjs | null) => (value ? formatDate(value.toDate()) : '');
 
 /**
  * One input for a date range. Clicking it opens a calendar: the first click sets the start, the second sets the end
- * (a second click before the start swaps them) and closes it. The free pickers have no range field, so the text is
- * read-only; typing a range needs MUI X Pro's `SingleInputDateRangeField`.
+ * (a second click before the start swaps them) and closes it. The free pickers have no range field, so the text
+ * cannot be typed; typing a range needs MUI X Pro's `SingleInputDateRangeField`.
  */
 export function DateRangeFields() {
   const [start, setStart] = useState<Dayjs | null>(dayjs('2024-01-08'));
@@ -68,6 +68,9 @@ export function DateRangeFields() {
         label="Date range"
         size="small"
         value={text}
+        // Not readOnly: the theme gives read-only fields a grey tint, and this field should look like the other pickers.
+        // The value is controlled, so typed characters are discarded.
+        onChange={() => undefined}
         placeholder="Start – End"
         onClick={() => setOpen(true)}
         onKeyDown={(event) => {
@@ -78,7 +81,7 @@ export function DateRangeFields() {
         }}
         sx={{ width: 300 }}
         slotProps={{
-          htmlInput: { readOnly: true, 'aria-haspopup': 'dialog', 'aria-expanded': open, sx: { cursor: 'pointer' } },
+          htmlInput: { 'aria-haspopup': 'dialog', 'aria-expanded': open, sx: { cursor: 'pointer' } },
           input: {
             endAdornment: (
               <InputAdornment position="end">

@@ -59,6 +59,9 @@ describe('DatePickerDemo', () => {
 
     const range = screen.getByLabelText('Date range');
     expect(range).toHaveValue('1/8/2024 – 1/19/2024');
+    expect(range).not.toHaveAttribute('readonly');
+    fireEvent.change(range, { target: { value: 'abc' } });
+    expect(range).toHaveValue('1/8/2024 – 1/19/2024');
 
     fireEvent.click(range);
     const dialog = screen.getByRole('dialog');

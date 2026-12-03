@@ -5,7 +5,7 @@ All notable changes to `@inriver/inflow-react` are documented here. This project
 ## [Unreleased]
 
 ### Added
-- Showcase-only: Date Picker demo frame "Date range (single input)": one read-only field that opens a calendar where the first click sets the start and the second the end, with the days between tinted. MUI X's `DateRangePicker` and typed range field are Pro-only and are not a dependency.
+- Showcase-only: Date Picker demo frame "Date range (single input)": one field (not typeable) that opens a calendar where the first click sets the start and the second the end, with the days between tinted. MUI X's `DateRangePicker` and typed range field are Pro-only and are not a dependency.
 - Showcase-only: Autocomplete demo frame "Grouped options with a path (work areas)": a single-select list using `groupBy` headers, a breadcrumb on each row so same-named options can be told apart, and a search that also matches the path.
 
 ### Changed
