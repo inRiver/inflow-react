@@ -53,4 +53,19 @@ describe('DatePickerDemo', () => {
     expect(frame.querySelector('.MuiPickersInputBase-inputSizeSmall')).toBeNull();
     expect(codeExample()).toHaveTextContent("size: 'medium'");
   });
+
+  it('picks a range in one input: the first click is the start, the second the end', () => {
+    renderWithInflow(<DatePickerDemo />);
+
+    const range = screen.getByLabelText('Date range');
+    expect(range).toHaveValue('1/8/2024 – 1/19/2024');
+
+    fireEvent.click(range);
+    const dialog = screen.getByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('gridcell', { name: '22' }));
+    expect(range).toHaveValue('1/8/2024 – 1/19/2024');
+    fireEvent.click(within(dialog).getByRole('gridcell', { name: '10' }));
+
+    expect(range).toHaveValue('1/10/2024 – 1/22/2024');
+  });
 });

@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Stack } from '@mui/material';
+import { Box } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs, { type Dayjs } from 'dayjs';
 import { InflowLocalizationProvider } from '../../datetime/client';
+import { DateRangeFields } from './DateRangeFields';
 import { DemoFrame } from '../DemoFrame';
 import { CodeBlock } from '../CodeBlock';
 import { PropsPlayground } from '../PropsPlayground';
@@ -69,11 +70,16 @@ function BirthdayPicker() {
       <CodeBlock code={codeExample} language="tsx" />
 
       <DemoFrame title="All States">
-        <Stack spacing={2} direction="row" sx={{ flexWrap: 'wrap' }}>
+        {/* A grid gives the same gap between columns and rows when the examples wrap, and keeps each field at the top of its cell. */}
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 3, alignItems: 'start' }}>
           <DatePicker label="Birthday" defaultValue={dayjs('2024-01-01')} />
           <DatePicker label="Small" defaultValue={dayjs('2024-08-15')} slotProps={{ textField: { size: 'small' } }} />
           <DatePicker label="Disabled" disabled defaultValue={dayjs('2024-01-01')} />
-        </Stack>
+        </Box>
+      </DemoFrame>
+
+      <DemoFrame title="Date range (single input)">
+        <DateRangeFields />
       </DemoFrame>
     </InflowLocalizationProvider>
   );
