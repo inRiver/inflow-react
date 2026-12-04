@@ -5,12 +5,12 @@ All notable changes to `@inriver/inflow-react` are documented here. This project
 ## [Unreleased]
 
 ### Added
-- Showcase-only: Date Picker demo frame "Date range (single input)": one field (not typeable) that opens a calendar where the first click sets the start and the second the end, with the days between tinted. MUI X's `DateRangePicker` and typed range field are Pro-only and are not a dependency.
-- Showcase-only: Autocomplete demo frame "Grouped options with a path (work areas)": a single-select list using `groupBy` headers, a breadcrumb on each row so same-named options can be told apart, and a search that also matches the path.
+- Showcase-only: Date Picker demo frame "Date range (single input)" and composition snippet: a field-like calendar trigger button that opens an anchored calendar where the first selection sets the start and the second commits the end (Cancel or Escape discards a partial draft), with the days between tinted. MUI X's `DateRangePicker` and typed range field are Pro-only and are not a dependency.
+- Showcase-only: Autocomplete demo frame "Grouped options with a path (work areas)": a single-select list using `groupBy` headers, `getOptionKey` IDs, qualified committed labels, a breadcrumb on each row so same-named options can be told apart, and a search that also matches the path.
 
 ### Changed
-- Showcase-only: the Autocomplete "Limit tags" demo renders the first two chips and a "+N" on one line with `renderValue`, so the field keeps the same height focused or not (`limitTags` wraps on focus).
-- Showcase-only: the Autocomplete, Text Field and Date Picker "All States" examples sit in a grid with an equal gap between columns and rows (the old wrapping row had no vertical gap).
+- Showcase-only: the Autocomplete "Limit tags" demo renders the first two chips (one on narrow viewports), a "+N" badge, and an accessible summary on one line with `renderValue`, so the field keeps the same height focused or not (`limitTags` wraps on focus).
+- Showcase-only: the Autocomplete, Text Field and Date Picker "All States" examples sit in a responsive grid (`minmax(min(100%, 240px), 1fr)`) with an equal gap between columns and rows and full-width fields (the old wrapping row had no vertical gap).
 
 ## [4.0.0] - 2026-12-02
 

@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderWithInflow } from '../../test/renderWithInflow';
 import { TextFieldDemo } from './TextFieldDemo';
@@ -18,6 +18,24 @@ describe('TextFieldDemo', () => {
     renderWithInflow(<TextFieldDemo />);
 
     expect(screen.getByText('Incorrect entry.')).toBeInTheDocument();
+  });
+
+  it('shows each field state in the All States frame', () => {
+    renderWithInflow(<TextFieldDemo />);
+
+    const allStatesFrame = screen.getByText('All States').closest('.MuiPaper-root') as HTMLElement;
+    const allStates = within(allStatesFrame);
+    const defaultField = allStates.getByLabelText('Default');
+    expect(defaultField).toBeEnabled();
+    expect(defaultField).not.toHaveAttribute('readonly');
+    expect(allStates.getByLabelText('Disabled')).toBeDisabled();
+    expect(allStates.getByLabelText('Error')).toHaveAttribute('aria-invalid', 'true');
+    expect(allStates.getByText('Incorrect entry.')).toBeInTheDocument();
+    expect(allStates.getByLabelText('Focused').closest('.MuiInputBase-root')).toHaveClass('Mui-focused');
+    expect(allStates.getByLabelText('Read only')).toHaveAttribute('readonly');
+    expect(allStates.getByLabelText('Read only')).toHaveValue('SKU-48213');
+    expect(allStates.getByLabelText('Disabled with value')).toBeDisabled();
+    expect(allStates.getByLabelText('Disabled with value')).toHaveValue('SKU-48213');
   });
 
   it('renders a read-only field that can be focused and a disabled one that cannot', () => {

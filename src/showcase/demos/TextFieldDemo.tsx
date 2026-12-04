@@ -142,7 +142,7 @@ import { TextField } from '@mui/material';
 
       <DemoFrame title="All States">
         {/* A grid gives the same gap between columns and rows when the examples wrap, and keeps each field at the top of its cell. */}
-        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 3, alignItems: 'start' }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 240px), 1fr))', gap: 3, alignItems: 'start' }}>
           <TextField label="Default" fullWidth />
           <TextField label="Disabled" disabled fullWidth />
           <TextField label="Error" error helperText="Incorrect entry." fullWidth />

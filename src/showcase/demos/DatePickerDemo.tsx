@@ -71,16 +71,23 @@ function BirthdayPicker() {
 
       <DemoFrame title="All States">
         {/* A grid gives the same gap between columns and rows when the examples wrap, and keeps each field at the top of its cell. */}
-        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 3, alignItems: 'start' }}>
-          <DatePicker label="Birthday" defaultValue={dayjs('2024-01-01')} />
-          <DatePicker label="Small" defaultValue={dayjs('2024-08-15')} slotProps={{ textField: { size: 'small' } }} />
-          <DatePicker label="Disabled" disabled defaultValue={dayjs('2024-01-01')} />
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 240px), 1fr))', gap: 3, alignItems: 'start' }}>
+          <DatePicker label="Birthday" defaultValue={dayjs('2024-01-01')} slotProps={{ textField: { fullWidth: true } }} />
+          <DatePicker label="Small" defaultValue={dayjs('2024-08-15')} slotProps={{ textField: { size: 'small', fullWidth: true } }} />
+          <DatePicker label="Disabled" disabled defaultValue={dayjs('2024-01-01')} slotProps={{ textField: { fullWidth: true } }} />
         </Box>
       </DemoFrame>
 
       <DemoFrame title="Date range (single input)">
         <DateRangeFields />
       </DemoFrame>
+      <CodeBlock language="tsx" code={`// This is a showcase composition using the free @mui/x-date-pickers
+// DateCalendar + PickerDay. See DateRangeFields in the showcase for the implementation.
+// For a supported editable range field, use MUI X Pro DateRangePicker
+// with SingleInputDateRangeField.
+import { DateRangeFields } from './DateRangeFields';
+
+<DateRangeFields />`} />
     </InflowLocalizationProvider>
   );
 }
