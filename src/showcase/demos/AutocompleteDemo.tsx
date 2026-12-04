@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Autocomplete, Box, CircularProgress, Stack, TextField, createFilterOptions } from '@mui/material';
+import { useEffect, useId, useState } from 'react';
+import { Autocomplete, Box, Chip, CircularProgress, Stack, TextField, Typography, createFilterOptions, useMediaQuery } from '@mui/material';
+import type { Theme } from '@mui/material/styles';
 import { renderCheckboxOption, renderRadioOption } from '../../components/themed/autocompleteOptions';
 import { DemoFrame } from '../DemoFrame';
 import { CodeBlock } from '../CodeBlock';
@@ -117,6 +118,148 @@ function CreatableAutocomplete() {
   );
 }
 
+interface WorkArea {
+  id: string;
+  label: string;
+  /** Top-level section, used for the group header. */
+  section: string;
+  /** Folders between the section and the item, shown under the name so same-named rows can be told apart. */
+  path: string[];
+}
+
+// Ordered by section: `groupBy` repeats a header when the same group shows up again later in the list.
+const workAreas: WorkArea[] = [
+  { id: 'wf-enrich-check', label: 'Check: Missing General Information', section: 'Workflow', path: ['Enrichment'] },
+  { id: 'team-general', label: 'General', section: 'Team Work Areas', path: [] },
+  { id: 'team-pm-missing', label: 'Products Missing General Information', section: 'Team Work Areas', path: ['Product Management'] },
+  { id: 'comp-product-general', label: 'General', section: 'Completeness', path: ['Product', 'Incomplete Products'] },
+  { id: 'comp-item-general', label: 'General', section: 'Completeness', path: ['Item', 'Incomplete Items'] },
+  { id: 'comp-media-general', label: 'General', section: 'Completeness', path: ['Media', 'Incomplete Media'] },
+  { id: 'syn-general', label: 'General', section: 'Syndicate', path: [] },
+  { id: 'syn-amazon', label: 'Amazon', section: 'Syndicate', path: [] },
+  { id: 'orch-missing', label: 'Products Missing General Info', section: 'Orchestrate', path: [] },
+];
+
+// Search matches the folders as well as the name, so "media general" finds the Media row.
+const workAreaFilter = createFilterOptions<WorkArea>({ stringify: (option) => [option.section, ...option.path, option.label].join(' ') });
+const formatWorkAreaLabel = (option: WorkArea) => [option.section, ...option.path, option.label].join(' › ');
+
+// MUI sizing treats numeric 1 as 100%, so use pixel strings for the hidden box.
+const visuallyHidden = {
+  position: 'absolute', width: '1px', height: '1px', p: 0, m: '-1px',
+  overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: 0,
+} as const;
+
+function LimitTagsAutocomplete() {
+  const isNarrow = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'));
+  const maxLimitTags = isNarrow ? 1 : 2;
+  const [value, setValue] = useState<string[]>([categories[0], categories[1], categories[3], categories[5]]);
+  const summaryId = useId();
+  const extraCount = Math.max(0, value.length - maxLimitTags);
+
+  return (
+    <>
+      <Autocomplete
+        multiple
+        disableCloseOnSelect
+        size="small"
+        value={value}
+        onChange={(_event, next) => setValue(next)}
+        options={categories}
+        sx={{
+          width: 320,
+          maxWidth: '100%',
+          '& .MuiAutocomplete-inputRoot': { flexWrap: 'nowrap' },
+          '& .MuiAutocomplete-inputRoot .MuiAutocomplete-input': { minWidth: { xs: 30, sm: 48 } },
+        }}
+        // limitTags expands to every chip on focus, which wraps and changes the field height. Rendering the
+        // first chips and a "+N" ourselves keeps one line, and the same height, focused or not.
+        renderValue={(selected, getItemProps) => (
+          <>
+            {selected.slice(0, maxLimitTags).map((option, index) => {
+              const { key, ...itemProps } = getItemProps({ index });
+              return (
+                <Chip
+                  key={key}
+                  size="small"
+                  label={option}
+                  sx={{ minWidth: 0, '& .MuiChip-label': { pr: 0.5 }, '& .MuiChip-deleteIcon': { ml: 0 } }}
+                  {...itemProps}
+                />
+              );
+            })}
+            {selected.length > maxLimitTags && (
+              <Box component="span" aria-hidden="true" sx={{ flexShrink: 0, px: 0.5, fontSize: 'inherit' }}>
+                {`+${selected.length - maxLimitTags}`}
+              </Box>
+            )}
+          </>
+        )}
+        renderOption={renderCheckboxOption}
+        renderInput={(params) => {
+          const existingDescribedBy = params.slotProps.htmlInput['aria-describedby'];
+          const describedBy = extraCount > 0 ? [existingDescribedBy, summaryId].filter(Boolean).join(' ') : existingDescribedBy;
+          return (
+            <TextField
+              {...params}
+              label="Many categories"
+              size="small"
+              slotProps={{
+                ...params.slotProps,
+                htmlInput: {
+                  ...params.slotProps.htmlInput,
+                  'aria-describedby': describedBy,
+                },
+              }}
+            />
+          );
+        }}
+      />
+      <Box id={summaryId} component="span" aria-live="polite" sx={visuallyHidden}>
+        {extraCount > 0 ? `${extraCount} more selected` : ''}
+      </Box>
+    </>
+  );
+}
+
+// Same shape as the work areas tree: groups for the top-level sections, and the folder path under each name.
+function GroupedWorkAreasAutocomplete() {
+  return (
+    <Autocomplete
+      size="small"
+      options={workAreas}
+      groupBy={(option) => option.section}
+      getOptionKey={(option) => option.id}
+      getOptionLabel={formatWorkAreaLabel}
+      isOptionEqualToValue={(option, value) => option.id === value.id}
+      filterOptions={workAreaFilter}
+      defaultValue={workAreas[3]}
+      sx={{ width: 440, maxWidth: '100%' }}
+      renderOption={({ key, ...optionProps }, option) => (
+        <li key={key} {...optionProps} aria-label={formatWorkAreaLabel(option)}>
+          {/* Reads as a breadcrumb, parent first and the name last. The folders shrink and truncate; the name never does. */}
+          <Stack direction="row" spacing={0.75} sx={{ alignItems: 'baseline', minWidth: 0 }}>
+            {option.path.length > 0 && (
+              <>
+                <Typography variant="body2" color="text.secondary" noWrap sx={{ minWidth: 0 }}>
+                  {option.path.join(' › ')}
+                </Typography>
+                <Typography variant="body2" color="text.secondary" aria-hidden sx={{ flexShrink: 0 }}>
+                  ›
+                </Typography>
+              </>
+            )}
+            <Typography variant="body2" noWrap sx={{ flexShrink: 0 }}>
+              {option.label}
+            </Typography>
+          </Stack>
+        </li>
+      )}
+      renderInput={(params) => <TextField {...params} label="Work areas" size="small" />}
+    />
+  );
+}
+
 export function AutocompleteDemo() {
   const [props, setProps] = useState<Record<string, any>>({
     size: 'small',
@@ -184,10 +327,80 @@ import { renderCheckboxOption, renderRadioOption } from '@inriver/inflow-react';
 />`;
 
   const moreCode = `
-import { Autocomplete, CircularProgress, TextField, createFilterOptions } from '@mui/material';
+import { useId, useState } from 'react';
+import { Autocomplete, Box, Chip, CircularProgress, TextField, Typography, Stack, createFilterOptions, useMediaQuery } from '@mui/material';
+import type { Theme } from '@mui/material/styles';
+import { renderCheckboxOption } from '@inriver/inflow-react';
 
-// Limit tags: collapse extra chips to "+2" while the field is not focused.
-<Autocomplete multiple limitTags={2} options={categories} renderInput={(params) => <TextField {...params} label="Categories" />} />
+// Use pixel strings: MUI sx turns numeric 1 into 100% for width and height.
+const visuallyHidden = {
+  position: 'absolute', width: '1px', height: '1px', p: 0, m: '-1px',
+  overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: 0,
+} as const;
+
+// Limit tags: show the first chips (1 on narrow viewports, 2 otherwise) and a "+N" on one line,
+// focused or not. Stock limitTags expands and wraps on focus.
+const isNarrow = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'));
+const maxLimitTags = isNarrow ? 1 : 2;
+const [value, setValue] = useState<string[]>([categories[0], categories[1], categories[3], categories[5]]);
+const summaryId = useId();
+const extraCount = Math.max(0, value.length - maxLimitTags);
+<>
+  <Autocomplete
+    multiple
+    disableCloseOnSelect
+    size="small"
+    value={value}
+    onChange={(_event, next) => setValue(next)}
+    options={categories}
+    sx={{
+      width: 320,
+      maxWidth: '100%',
+      '& .MuiAutocomplete-inputRoot': { flexWrap: 'nowrap' },
+      '& .MuiAutocomplete-inputRoot .MuiAutocomplete-input': { minWidth: { xs: 30, sm: 48 } },
+    }}
+    renderValue={(selected, getItemProps) => (
+      <>
+        {selected.slice(0, maxLimitTags).map((option, index) => {
+          const { key, ...itemProps } = getItemProps({ index });
+          return (
+            <Chip
+              key={key}
+              size="small"
+              label={option}
+              sx={{ minWidth: 0, '& .MuiChip-label': { pr: 0.5 }, '& .MuiChip-deleteIcon': { ml: 0 } }}
+              {...itemProps}
+            />
+          );
+        })}
+        {selected.length > maxLimitTags && (
+          <Box component="span" aria-hidden="true" sx={{ flexShrink: 0, px: 0.5, fontSize: 'inherit' }}>
+            {'+' + (selected.length - maxLimitTags)}
+          </Box>
+        )}
+      </>
+    )}
+    renderOption={renderCheckboxOption}
+    renderInput={(params) => {
+      const existingDescribedBy = params.slotProps.htmlInput['aria-describedby'];
+      const describedBy = extraCount > 0 ? [existingDescribedBy, summaryId].filter(Boolean).join(' ') : existingDescribedBy;
+      return (
+        <TextField
+          {...params}
+          label="Many categories"
+          size="small"
+          slotProps={{
+            ...params.slotProps,
+            htmlInput: { ...params.slotProps.htmlInput, 'aria-describedby': describedBy },
+          }}
+        />
+      );
+    }}
+  />
+  <Box id={summaryId} component="span" aria-live="polite" sx={visuallyHidden}>
+    {extraCount > 0 ? extraCount + ' more selected' : ''}
+  </Box>
+</>
 
 // Loading: set loading while options are fetched; put a spinner in the end adornment.
 <Autocomplete
@@ -215,7 +428,41 @@ import { Autocomplete, CircularProgress, TextField, createFilterOptions } from '
 <Autocomplete options={categories} getOptionDisabled={(option) => unavailable.includes(option)} renderInput={...} />
 
 // Creatable: freeSolo plus an Add "..." row built in filterOptions (see the MUI Autocomplete docs for the full pattern).
-<Autocomplete freeSolo selectOnFocus clearOnBlur handleHomeEndKeys filterOptions={addOptionFilter} options={options} renderInput={...} />`;
+<Autocomplete freeSolo selectOnFocus clearOnBlur handleHomeEndKeys filterOptions={addOptionFilter} options={options} renderInput={...} />
+
+// Grouped options with a path (work areas): labels may repeat, IDs and qualified names do not.
+interface WorkArea { id: string; section: string; path: string[]; label: string }
+const workAreas: WorkArea[] = [
+  { id: 'team-general', section: 'Team Work Areas', path: [], label: 'General' },
+  { id: 'media-general', section: 'Completeness', path: ['Media', 'Incomplete Media'], label: 'General' },
+  { id: 'syn-general', section: 'Syndicate', path: [], label: 'General' },
+];
+const formatWorkAreaLabel = (option: WorkArea) => [option.section, ...option.path, option.label].join(' › ');
+const workAreaFilter = createFilterOptions<WorkArea>({ stringify: (option) => [option.section, ...option.path, option.label].join(' ') });
+<Autocomplete
+  size="small"
+  options={workAreas}
+  groupBy={(option) => option.section}
+  getOptionKey={(option) => option.id}
+  getOptionLabel={formatWorkAreaLabel}
+  isOptionEqualToValue={(option, value) => option.id === value.id}
+  filterOptions={workAreaFilter}
+  sx={{ width: 440, maxWidth: '100%' }}
+  renderOption={({ key, ...optionProps }, option) => (
+    <li key={key} {...optionProps} aria-label={formatWorkAreaLabel(option)}>
+      <Stack direction="row" spacing={0.75} sx={{ alignItems: 'baseline', minWidth: 0 }}>
+        {option.path.length > 0 && (
+          <>
+            <Typography variant="body2" color="text.secondary" noWrap sx={{ minWidth: 0 }}>{option.path.join(' › ')}</Typography>
+            <Typography variant="body2" color="text.secondary" aria-hidden sx={{ flexShrink: 0 }}>›</Typography>
+          </>
+        )}
+        <Typography variant="body2" noWrap sx={{ flexShrink: 0 }}>{option.label}</Typography>
+      </Stack>
+    </li>
+  )}
+  renderInput={(params) => <TextField {...params} label="Work areas" size="small" />}
+/>`;
 
   return (
     <>
@@ -253,53 +500,42 @@ import { Autocomplete, CircularProgress, TextField, createFilterOptions } from '
       <CodeBlock code={codeExample} language="tsx" />
 
       <DemoFrame title="All States">
-        <Stack spacing={2} direction="column">
-          <Stack direction="row" spacing={2} sx={{ flexWrap: 'wrap' }}>
-            <Box sx={{ width: 240 }}>
-              <Autocomplete
-                options={topFilms}
-                sx={{ width: '100%' }}
-                renderInput={(params) => <TextField {...params} label="Movie" />}
-              />
-            </Box>
-            <Box sx={{ width: 240 }}>
-              <Autocomplete
-                size="small"
-                options={topFilms}
-                sx={{ width: '100%' }}
-                renderInput={(params) => <TextField {...params} label="Small" size="small" />}
-              />
-            </Box>
-            <Box sx={{ width: 240 }}>
-              <Autocomplete
-                multiple
-                disableCloseOnSelect
-                options={topFilms}
-                defaultValue={[topFilms[1]]}
-                sx={{ width: '100%' }}
-                renderOption={renderCheckboxOption}
-                renderInput={(params) => <TextField {...params} label="Multiple" />}
-              />
-            </Box>
-            <Box sx={{ width: 240 }}>
-              <Autocomplete
-                disableClearable
-                options={topFilms}
-                defaultValue={topFilms[0]}
-                sx={{ width: '100%' }}
-                renderInput={(params) => <TextField {...params} label="No clear icon" />}
-              />
-            </Box>
-            <Box sx={{ width: 240 }}>
-              <Autocomplete
-                disabled
-                options={topFilms}
-                sx={{ width: '100%' }}
-                renderInput={(params) => <TextField {...params} label="Disabled" />}
-              />
-            </Box>
-          </Stack>
-        </Stack>
+        {/* A grid gives the same gap between columns and rows when the examples wrap, and keeps each field at the top of its cell. */}
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 240px), 1fr))', gap: 3, alignItems: 'start' }}>
+          <Autocomplete
+            fullWidth
+            options={topFilms}
+            renderInput={(params) => <TextField {...params} label="Movie" />}
+          />
+          <Autocomplete
+            fullWidth
+            size="small"
+            options={topFilms}
+            renderInput={(params) => <TextField {...params} label="Small" size="small" />}
+          />
+          <Autocomplete
+            fullWidth
+            multiple
+            disableCloseOnSelect
+            options={topFilms}
+            defaultValue={[topFilms[1]]}
+            renderOption={renderCheckboxOption}
+            renderInput={(params) => <TextField {...params} label="Multiple" />}
+          />
+          <Autocomplete
+            fullWidth
+            disableClearable
+            options={topFilms}
+            defaultValue={topFilms[0]}
+            renderInput={(params) => <TextField {...params} label="No clear icon" />}
+          />
+          <Autocomplete
+            fullWidth
+            disabled
+            options={topFilms}
+            renderInput={(params) => <TextField {...params} label="Disabled" />}
+          />
+        </Box>
       </DemoFrame>
 
       <DemoFrame title="Multi-select with checkboxes">
@@ -329,17 +565,7 @@ import { Autocomplete, CircularProgress, TextField, createFilterOptions } from '
       <CodeBlock code={controlCode} language="tsx" />
 
       <DemoFrame title="Limit tags">
-        <Autocomplete
-          multiple
-          disableCloseOnSelect
-          limitTags={2}
-          size="small"
-          options={categories}
-          defaultValue={[categories[0], categories[1], categories[3], categories[5]]}
-          sx={{ width: 320 }}
-          renderOption={renderCheckboxOption}
-          renderInput={(params) => <TextField {...params} label="Many categories" size="small" />}
-        />
+        <LimitTagsAutocomplete />
       </DemoFrame>
 
       <DemoFrame title="Loading (async)">
@@ -354,6 +580,10 @@ import { Autocomplete, CircularProgress, TextField, createFilterOptions } from '
           sx={{ width: 300 }}
           renderInput={(params) => <TextField {...params} label="Category (some unavailable)" size="small" />}
         />
+      </DemoFrame>
+
+      <DemoFrame title="Grouped options with a path (work areas)">
+        <GroupedWorkAreasAutocomplete />
       </DemoFrame>
 
       <DemoFrame title="Creatable (free solo)">

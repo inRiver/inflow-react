@@ -141,19 +141,15 @@ import { TextField } from '@mui/material';
       <CodeBlock code={muiCodeExample} language="tsx" />
 
       <DemoFrame title="All States">
-        <Stack spacing={2} direction="column">
-          
-          <Stack direction="row" spacing={2}>
-            <TextField label="Default" />
-            <TextField label="Disabled" disabled />
-            <TextField label="Error" error helperText="Incorrect entry." />
-            <TextField label="Focused" focused />
-          </Stack>
-          <Stack direction="row" spacing={2}>
-            <TextField label="Read only" defaultValue="SKU-48213" slotProps={{ input: { readOnly: true } }} />
-            <TextField label="Disabled with value" defaultValue="SKU-48213" disabled />
-          </Stack>
-        </Stack>
+        {/* A grid gives the same gap between columns and rows when the examples wrap, and keeps each field at the top of its cell. */}
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 240px), 1fr))', gap: 3, alignItems: 'start' }}>
+          <TextField label="Default" fullWidth />
+          <TextField label="Disabled" disabled fullWidth />
+          <TextField label="Error" error helperText="Incorrect entry." fullWidth />
+          <TextField label="Focused" focused fullWidth />
+          <TextField label="Read only" defaultValue="SKU-48213" slotProps={{ input: { readOnly: true } }} fullWidth />
+          <TextField label="Disabled with value" defaultValue="SKU-48213" disabled fullWidth />
+        </Box>
       </DemoFrame>
 
       <DemoFrame title="Read only - all inputs">

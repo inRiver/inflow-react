@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderWithInflow } from '../../test/renderWithInflow';
 import { AutocompleteDemo } from './AutocompleteDemo';
@@ -25,7 +26,11 @@ describe('AutocompleteDemo', { timeout: 20000 }, () => {
   it('shows a fixed "No clear icon" example in All States', () => {
     renderWithInflow(<AutocompleteDemo />);
 
-    expect(screen.getByLabelText('No clear icon')).toHaveValue('The Shawshank Redemption');
+    const frame = screen.getByText('All States').closest('.MuiPaper-root') as HTMLElement;
+    const noClear = within(frame).getByLabelText('No clear icon');
+    expect(noClear).toHaveValue('The Shawshank Redemption');
+    expect(within(noClear.closest('.MuiAutocomplete-root') as HTMLElement).queryByTitle('Clear')).not.toBeInTheDocument();
+    expect(within(frame).getAllByRole('combobox')).toHaveLength(5);
   });
 
   it('keeps individual chip removal when multiple and disableClearable are both on', () => {
@@ -78,16 +83,42 @@ describe('AutocompleteDemo', { timeout: 20000 }, () => {
   it('shows checkboxes on the "Multiple" state in All States', () => {
     renderWithInflow(<AutocompleteDemo />);
 
-    fireEvent.keyDown(screen.getByLabelText('Multiple'), { key: 'ArrowDown' });
+    const frame = screen.getByText('All States').closest('.MuiPaper-root') as HTMLElement;
+    fireEvent.keyDown(within(frame).getByLabelText('Multiple'), { key: 'ArrowDown' });
 
     const options = within(screen.getByRole('listbox')).getAllByRole('option');
     options.forEach((option) => expect(within(option).getByRole('checkbox')).toBeInTheDocument());
   });
 
-  it('collapses extra chips with limitTags when the field is not focused', () => {
+  it('keeps the two chips and count on focus and updates them on Backspace', async () => {
     renderWithInflow(<AutocompleteDemo />);
 
+    const input = screen.getByLabelText('Many categories');
+    const root = input.closest('.MuiAutocomplete-inputRoot') as HTMLElement;
+    const autocomplete = input.closest('.MuiAutocomplete-root') as HTMLElement;
+    const chips = root.querySelectorAll('.MuiChip-root');
     expect(screen.getByText('+2')).toBeInTheDocument();
+    expect(screen.getByText('+2')).toHaveAttribute('aria-hidden', 'true');
+    expect(input).toHaveAccessibleDescription('2 more selected');
+    expect(chips).toHaveLength(2);
+    expect(getComputedStyle(autocomplete).maxWidth).toBe('100%');
+    expect(getComputedStyle(autocomplete).width).toBe('320px');
+    expect(getComputedStyle(root).flexWrap).toBe('nowrap');
+    expect(getComputedStyle(input).minWidth).toBe('30px');
+    chips.forEach((chip) => expect(getComputedStyle(chip).minWidth).toBe('0px'));
+    expect(getComputedStyle(screen.getByText('+2')).flexShrink).toBe('0');
+
+    await userEvent.click(input);
+    expect(screen.getByText('+2')).toBeInTheDocument();
+    expect(input).toHaveAccessibleDescription('2 more selected');
+    expect(root.querySelectorAll('.MuiChip-root')).toHaveLength(2);
+
+    await userEvent.keyboard('{Backspace}');
+    expect(screen.queryByText('+2')).not.toBeInTheDocument();
+    expect(screen.getByText('+1')).toBeInTheDocument();
+    expect(input).toHaveAccessibleDescription('1 more selected');
+    expect(root.querySelectorAll('.MuiChip-root')).toHaveLength(2);
+    expect(within(screen.getByRole('option', { name: 'Sports & outdoors' })).getByRole('checkbox')).not.toBeChecked();
   });
 
   it('shows a loading state, then the options, when the async list opens', async () => {
@@ -118,5 +149,52 @@ describe('AutocompleteDemo', { timeout: 20000 }, () => {
     fireEvent.click(screen.getByRole('option', { name: 'Add "Pet supplies"' }));
 
     expect(input).toHaveValue('Pet supplies');
+  });
+
+  it('groups work areas under section headers and tells same-named rows apart by their path', () => {
+    renderWithInflow(<AutocompleteDemo />);
+
+    fireEvent.keyDown(screen.getByLabelText('Work areas'), { key: 'ArrowDown' });
+    const listbox = screen.getByRole('listbox');
+    ['Workflow', 'Team Work Areas', 'Completeness', 'Syndicate', 'Orchestrate'].forEach((section) =>
+      expect(within(listbox).getByText(section)).toBeInTheDocument(),
+    );
+    const names = [
+      'Team Work Areas › General',
+      'Completeness › Product › Incomplete Products › General',
+      'Completeness › Item › Incomplete Items › General',
+      'Completeness › Media › Incomplete Media › General',
+      'Syndicate › General',
+    ];
+    names.forEach((name) => expect(within(listbox).getByRole('option', { name })).toBeInTheDocument());
+    expect(within(listbox).getAllByRole('option').filter((option) => option.textContent?.endsWith('General'))).toHaveLength(5);
+    expect(within(listbox).getByText('Media › Incomplete Media')).toBeInTheDocument();
+  });
+
+  it('shows distinct qualified labels after selecting same-named work areas', () => {
+    renderWithInflow(<AutocompleteDemo />);
+
+    const input = screen.getByLabelText('Work areas');
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.click(screen.getByRole('option', { name: 'Team Work Areas › General' }));
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(input).toHaveValue('Team Work Areas › General');
+
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.click(screen.getByRole('option', { name: 'Syndicate › General' }));
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(input).toHaveValue('Syndicate › General');
+  });
+
+  it('searches work areas by their path', async () => {
+    renderWithInflow(<AutocompleteDemo />);
+
+    const input = screen.getByLabelText('Work areas');
+    await userEvent.type(input, 'media general');
+
+    const options = within(screen.getByRole('listbox')).getAllByRole('option');
+    expect(options).toHaveLength(1);
+    expect(options[0]).toHaveTextContent('Media › Incomplete Media');
+    expect(options[0]).toHaveAccessibleName('Completeness › Media › Incomplete Media › General');
   });
 });
