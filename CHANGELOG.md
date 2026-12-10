@@ -4,6 +4,8 @@ All notable changes to `@inriver/inflow-react` are documented here. This project
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-10
+
 ### Added
 - Showcase-only: Date Picker demo frame "Date filter (single date or range)", which replaces the "Date range (single input)" frame (the click-two-days calendar composition) so one control covers a single date and a range: a compact date-column filter whose trigger is a filter icon (a dot marks an active filter; the tooltip and label give the applied value: "Jan 1 – Feb 28", "Jan 1", or "All"), and a small popup with a Between / On date operator, From and To inputs or one Date input, and Reset (text) / Apply (outlined secondary). Switching to On date keeps the first date; a To before From shows an inline error and blocks Apply; dates are stored as ISO strings and compared by calendar day, both ends included, with empty cells never matching.
 - Showcase-only: Autocomplete demo frames "Compact header filter (inline label)" (a borderless filter with the name inline before the value, an arrow and a clear X, built from a standard-variant `TextField` with a start adornment) and "Required choices (no clear)" (the rule to set `disableClearable` on fields that always need a value, such as priority or status, and keep the clear icon for optional fields and filters).
@@ -12,10 +14,12 @@ All notable changes to `@inriver/inflow-react` are documented here. This project
 - Showcase-only: Autocomplete demo frame "Multi-select filter with a long list (table column)": a popover filter with search, a tri-state "Select all" that acts on the rows the search leaves, a scrolling checkbox list and a footer Clear, with guidance on when to use it instead of the short-list filter.
 - Showcase-only: Autocomplete demo frame "Multi-select filter (select, then clear)" and snippet: a checkbox multi-select for filters that shows as many chips as fit and a "+N", has no "Select all" (nothing selected means no filter), and clears with the X icon, with guidance on when to add "Select all" and how to match it in AG Grid set filters.
 - Showcase-only: Autocomplete demo frame "Grouped options with a path (work areas)": a single-select list using `groupBy` headers, `getOptionKey` IDs, qualified committed labels, a breadcrumb on each row so same-named options can be told apart, and a search that also matches the path.
+- Enforced MIT-compatible dependency license auditing across `package.json` and `package-lock.json` in `test:scripts`.
 
 ### Changed
 - Showcase-only: the Autocomplete "Limit tags" demo renders the first two chips (one on narrow viewports), a "+N" badge, and an accessible summary on one line with `renderValue`, so the field keeps the same height focused or not (`limitTags` wraps on focus).
 - Showcase-only: the Autocomplete, Text Field and Date Picker "All States" examples sit in a responsive grid (`minmax(min(100%, 240px), 1fr)`) with an equal gap between columns and rows and full-width fields (the old wrapping row had no vertical gap).
+- Showcase-only: switched `CodeBlock` syntax highlighting from document-wide `Prism.highlightAll()` scans to per-block `Prism.highlight()` calls.
 
 ## [4.0.0] - 2026-12-02
 
