@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithInflow } from '../../test/renderWithInflow';
 import { AutocompleteDemo } from './AutocompleteDemo';
 
@@ -115,7 +115,8 @@ describe('AutocompleteDemo', { timeout: 20000 }, () => {
 
     await userEvent.keyboard('{Backspace}');
     expect(screen.queryByText('+2')).not.toBeInTheDocument();
-    expect(screen.getByText('+1')).toBeInTheDocument();
+    // The compact header filter also shows a "+1", so look inside this field.
+    expect(within(autocomplete).getByText('+1')).toBeInTheDocument();
     expect(input).toHaveAccessibleDescription('1 more selected');
     expect(root.querySelectorAll('.MuiChip-root')).toHaveLength(2);
     expect(within(screen.getByRole('option', { name: 'Sports & outdoors' })).getByRole('checkbox')).not.toBeChecked();
@@ -196,5 +197,144 @@ describe('AutocompleteDemo', { timeout: 20000 }, () => {
     expect(options).toHaveLength(1);
     expect(options[0]).toHaveTextContent('Media › Incomplete Media');
     expect(options[0]).toHaveAccessibleName('Completeness › Media › Incomplete Media › General');
+  });
+
+  it('shows the first pick and a +N on a multi-select filter and clears it in one click', () => {
+    renderWithInflow(<AutocompleteDemo />);
+
+    const input = screen.getByLabelText('User');
+    const root = input.closest('.MuiAutocomplete-root') as HTMLElement;
+    expect(within(root).getByText('Sandbox Designer')).toBeInTheDocument();
+    expect(within(root).queryByText("Aisling O'Connell")).not.toBeInTheDocument();
+    expect(within(root).getByText('+1')).toBeInTheDocument();
+
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    const options = within(screen.getByRole('listbox')).getAllByRole('option');
+    expect(options).toHaveLength(4);
+    expect(screen.queryByRole('option', { name: /select all/i })).not.toBeInTheDocument();
+    fireEvent.click(options[2]);
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    expect(within(root).getByText('+2')).toBeInTheDocument();
+
+    fireEvent.click(within(root).getByTitle('Clear'));
+    expect(within(root).queryByText(/^\+\d/)).not.toBeInTheDocument();
+    expect(input).toHaveAttribute('placeholder', 'All');
+    expect(root.querySelector('.MuiAutocomplete-popupIndicator')).toBeInTheDocument();
+    expect(input).toHaveAttribute('data-1p-ignore', 'true');
+  });
+
+  it('narrows a long-list filter by search, selects all matches, and clears it', () => {
+    renderWithInflow(<AutocompleteDemo />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Project: \(No linked projects\)$/, hidden: true }));
+    const dialog = screen.getByRole('presentation');
+    const selectAll = within(dialog).getByRole('checkbox', { name: 'Select all' });
+    expect((selectAll as HTMLInputElement).indeterminate).toBe(true);
+
+    fireEvent.change(within(dialog).getByLabelText('Search projects'), { target: { value: 'Product' } });
+    const group = within(dialog).getByRole('group', { name: 'Projects' });
+    expect(within(group).getAllByRole('checkbox')).toHaveLength(4);
+    expect((selectAll as HTMLInputElement).indeterminate).toBe(false);
+    expect(selectAll).not.toBeChecked();
+
+    fireEvent.click(selectAll);
+    expect(selectAll).toBeChecked();
+    expect(screen.getByRole('button', { name: /Project: \(No linked projects\) \+4/, hidden: true })).toBeInTheDocument();
+
+    fireEvent.click(selectAll);
+    expect(screen.getByRole('button', { name: /Project: \(No linked projects\)$/, hidden: true })).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Clear' }));
+    expect(screen.getByRole('button', { name: /Project: All/, hidden: true })).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Clear' })).toBeDisabled();
+  });
+
+  it('adds a tri-state "Select all" row to the filter variant that has one', () => {
+    renderWithInflow(<AutocompleteDemo />);
+
+    const input = screen.getByLabelText('Recipient');
+    const root = input.closest('.MuiAutocomplete-root') as HTMLElement;
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    const selectAll = () => within(screen.getByRole('option', { name: 'Select all' })).getByRole('checkbox') as HTMLInputElement;
+    expect(within(screen.getByRole('listbox')).getAllByRole('option')).toHaveLength(5);
+    expect(selectAll().indeterminate).toBe(true);
+
+    fireEvent.click(screen.getByRole('option', { name: 'Select all' }));
+    expect(within(root).queryByText(/^\+\d/)).not.toBeInTheDocument();
+    expect(selectAll().indeterminate).toBe(false);
+    expect(selectAll()).not.toBeChecked();
+
+    fireEvent.click(screen.getByRole('option', { name: 'Select all' }));
+    expect(within(root).getByText('+3')).toBeInTheDocument();
+    expect(selectAll()).toBeChecked();
+
+    fireEvent.click(screen.getByRole('option', { name: 'Select all' }));
+    expect(within(root).queryByText(/^\+\d/)).not.toBeInTheDocument();
+  });
+
+  it('shows a compact header filter with a bold label, the first pick and a +N, and a clear icon', () => {
+    renderWithInflow(<AutocompleteDemo />);
+
+    const input = screen.getByLabelText('Tags');
+    const root = input.closest('.MuiAutocomplete-root') as HTMLElement;
+    expect(getComputedStyle(within(root).getByText('Tags:')).fontWeight).toBe('700');
+    expect(within(root).getByText('Spring Campaign')).toBeInTheDocument();
+    expect(within(root).queryByText('Summer Sale')).not.toBeInTheDocument();
+    expect(within(root).getByText('+1')).toBeInTheDocument();
+    expect(root.querySelector('.MuiAutocomplete-popupIndicator')).toBeInTheDocument();
+
+    fireEvent.click(within(root).getByTitle('Clear'));
+    expect(within(root).queryByText('+1')).not.toBeInTheDocument();
+    expect(within(root).queryByText('Spring Campaign')).not.toBeInTheDocument();
+    expect(input).toHaveAttribute('placeholder', 'All');
+  });
+
+  it('shows no clear icon on a required choice such as priority', () => {
+    renderWithInflow(<AutocompleteDemo />);
+
+    const priority = screen.getByLabelText('Priority');
+    expect(priority).toHaveValue('Medium');
+    expect(within(priority.closest('.MuiAutocomplete-root') as HTMLElement).queryByTitle('Clear')).not.toBeInTheDocument();
+  });
+
+  describe('chips that fit', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    // jsdom has no layout, so give the field and its chips fixed widths.
+    const mockWidths = (fieldWidth: number, chipWidth: number) => {
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
+        return this.classList.contains('MuiAutocomplete-inputRoot') ? fieldWidth : 0;
+      });
+      vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+        return this.classList.contains('MuiChip-root') ? chipWidth : 0;
+      });
+    };
+
+    it('shows every chip that fits in the field before adding a +N', () => {
+      mockWidths(500, 100);
+      renderWithInflow(<AutocompleteDemo />);
+
+      const input = screen.getByLabelText('Recipient');
+      const root = input.closest('.MuiAutocomplete-root') as HTMLElement;
+      // Two picks need 212px and the field has more room than that, so both fit and there is no +N.
+      expect(root.querySelectorAll('.MuiChip-root')).toHaveLength(2);
+      expect(within(root).queryByText(/^\+\d/)).not.toBeInTheDocument();
+
+      // All four picks need 424px: three chips and the room for the +1 fit, the fourth does not.
+      fireEvent.keyDown(input, { key: 'ArrowDown' });
+      fireEvent.click(screen.getByRole('option', { name: 'Select all' }));
+      fireEvent.click(screen.getByRole('option', { name: 'Select all' }));
+      expect(root.querySelectorAll('.MuiChip-root')).toHaveLength(3);
+      expect(within(root).getByText('+1')).toBeInTheDocument();
+    });
+
+    it('always keeps at least one chip, even in a very narrow field', () => {
+      mockWidths(150, 200);
+      renderWithInflow(<AutocompleteDemo />);
+
+      const root = screen.getByLabelText('Recipient').closest('.MuiAutocomplete-root') as HTMLElement;
+      expect(root.querySelectorAll('.MuiChip-root')).toHaveLength(1);
+      expect(within(root).getByText('+1')).toBeInTheDocument();
+    });
   });
 });

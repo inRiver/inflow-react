@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Box } from '@mui/material';
+import { Box, Stack, Typography } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs, { type Dayjs } from 'dayjs';
 import { InflowLocalizationProvider } from '../../datetime/client';
-import { DateRangeFields } from './DateRangeFields';
+import { DateFilterDemoField } from './DateFilterField';
 import { DemoFrame } from '../DemoFrame';
 import { CodeBlock } from '../CodeBlock';
 import { PropsPlayground } from '../PropsPlayground';
@@ -78,16 +78,27 @@ function BirthdayPicker() {
         </Box>
       </DemoFrame>
 
-      <DemoFrame title="Date range (single input)">
-        <DateRangeFields />
+      <DemoFrame title="Date filter (single date or range)">
+        <Stack spacing={2}>
+          <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 560 }}>
+            A compact filter for a date column. The trigger is just a filter icon, with a dot when a filter is
+            active. Its tooltip and label give the applied value: &quot;Jan 1 – Feb 28&quot; for a range, &quot;Jan 1&quot;
+            for one date, or &quot;All&quot;. The small popup has an operator (Between or On date), a From and To input
+            or a single Date input, and Reset and Apply. Apply is the one action, an outlined secondary button.
+            Switching to On date keeps the first date and drops the second. A To before From shows an error and Apply
+            stays off. Dates compare by calendar day, both ends are included, and an empty cell never matches. Enter
+            applies, Escape closes without applying, and focus returns to the icon.
+          </Typography>
+          <DateFilterDemoField />
+        </Stack>
       </DemoFrame>
-      <CodeBlock language="tsx" code={`// This is a showcase composition using the free @mui/x-date-pickers
-// DateCalendar + PickerDay. See DateRangeFields in the showcase for the implementation.
-// For a supported editable range field, use MUI X Pro DateRangePicker
-// with SingleInputDateRangeField.
-import { DateRangeFields } from './DateRangeFields';
+      <CodeBlock language="tsx" code={`// A showcase composition of the date picker. See DateFilterField in the showcase for the implementation.
+// matchesDateFilter(model, cell) is the row rule: by calendar day, both ends included, empty cells never match.
+// The model is { operator: 'inRange' | 'equals', from: 'YYYY-MM-DD', to: 'YYYY-MM-DD' | null }.
+const [model, setModel] = useState<DateFilterModel | null>(null);
 
-<DateRangeFields />`} />
+<DateFilterField value={model} onChange={setModel} />
+rows.filter((row) => matchesDateFilter(model, row.date))`} />
     </InflowLocalizationProvider>
   );
 }

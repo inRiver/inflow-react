@@ -1,7 +1,7 @@
-import { cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import type { ComponentType } from 'react';
+import { cleanupWithInflow } from '../test/cleanupWithInflow';
 import { renderWithInflow } from '../test/renderWithInflow';
 import { darkTokens, lightTokens } from './inflow-tokens';
 
@@ -91,14 +91,17 @@ describe.each([
       const name = path.split('/').pop()!.replace('.tsx', '');
       const Component = (mod[name] ?? mod.default) as ComponentType | undefined;
       if (!Component) continue;
-      const { baseElement } = renderWithInflow(
-        <MemoryRouter>
-          <Component />
-        </MemoryRouter>,
-        { providerProps: { mode } },
-      );
-      failures.push(...[...new Set(lowContrast(baseElement, T.appBackground))].map((issue) => `${name}: ${issue}`));
-      cleanup();
+      try {
+        const { baseElement } = renderWithInflow(
+          <MemoryRouter>
+            <Component />
+          </MemoryRouter>,
+          { providerProps: { mode } },
+        );
+        failures.push(...[...new Set(lowContrast(baseElement, T.appBackground))].map((issue) => `${name}: ${issue}`));
+      } finally {
+        cleanupWithInflow();
+      }
     }
     if (mode === 'dark') {
       expect(failures).toEqual([]);

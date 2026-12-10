@@ -1,6 +1,9 @@
-import { useEffect, useId, useState } from 'react';
-import { Autocomplete, Box, Chip, CircularProgress, Stack, TextField, Typography, createFilterOptions, useMediaQuery } from '@mui/material';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { Autocomplete, Box, Button, Checkbox, Chip, CircularProgress, Divider, FormControlLabel, InputAdornment, Popover, Stack, TextField, Typography, createFilterOptions, useMediaQuery } from '@mui/material';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
+import CloseIcon from '@mui/icons-material/Close';
 import type { Theme } from '@mui/material/styles';
+import type { AutocompleteRenderValueGetItemProps } from '@mui/material/Autocomplete';
 import { renderCheckboxOption, renderRadioOption } from '../../components/themed/autocompleteOptions';
 import { DemoFrame } from '../DemoFrame';
 import { CodeBlock } from '../CodeBlock';
@@ -222,6 +225,308 @@ function LimitTagsAutocomplete() {
   );
 }
 
+const filterUsers = ['Sandbox Designer', "Aisling O'Connell", 'David Copeland', 'Marcus Berg'];
+
+// How every multi-select field shows its picks: as many chips as fit in the field, then "+N" for the rest, on
+// one line. Each chip still removes its own value. The compact header filter below is the one exception and shows
+// text instead. It renders every chip first, measures them in the layout phase (before paint), then keeps the ones
+// that fit and leaves room for the "+N" and a little typing space. Without layout (tests) it shows `fallback` chips.
+const PLUS_RESERVE = 32;
+const INPUT_RESERVE = 30;
+
+function ChipsWithCount<Value>({
+  selected,
+  getItemProps,
+  getLabel,
+  fallback,
+}: {
+  selected: Value[];
+  getItemProps: AutocompleteRenderValueGetItemProps<true>;
+  getLabel: (value: Value) => string;
+  fallback: number;
+}) {
+  const chipsRef = useRef<HTMLSpanElement>(null);
+  const selectionKey = selected.map(getLabel).join('\u0000');
+  // The count belongs to the selection it was measured for. A new selection is measured again.
+  const [measured, setMeasured] = useState<{ key: string; count: number } | null>(null);
+  const count = measured?.key === selectionKey ? measured.count : null;
+
+  // Re-measure when the field changes width.
+  useLayoutEffect(() => {
+    const root = chipsRef.current?.closest<HTMLElement>('.MuiAutocomplete-inputRoot');
+    if (!root || typeof ResizeObserver === 'undefined') return undefined;
+    let lastWidth = root.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (root.clientWidth !== lastWidth) {
+        lastWidth = root.clientWidth;
+        setMeasured(null);
+      }
+    });
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, []);
+
+  // Measuring reads the DOM, so it has to happen after render and before paint.
+  useLayoutEffect(() => {
+    if (count !== null) return;
+    const root = chipsRef.current?.closest<HTMLElement>('.MuiAutocomplete-inputRoot');
+    if (!root || !chipsRef.current) return;
+    const style = getComputedStyle(root);
+    const content = root.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
+    let fits = Math.min(fallback, selected.length);
+    if (content > 0) {
+      // Each chip has a 3px margin on both sides.
+      const widths = Array.from(chipsRef.current.children, (chip) => (chip as HTMLElement).offsetWidth + 6);
+      const room = content - INPUT_RESERVE;
+      if (widths.reduce((sum, width) => sum + width, 0) <= room) {
+        fits = selected.length;
+      } else {
+        let used = 0;
+        fits = 0;
+        for (const width of widths) {
+          if (used + width + PLUS_RESERVE > room) break;
+          used += width;
+          fits += 1;
+        }
+        fits = Math.max(1, fits);
+      }
+    }
+    setMeasured({ key: selectionKey, count: fits });
+  }, [count, fallback, selected.length, selectionKey]);
+
+  const shown = count ?? selected.length;
+  return (
+    <>
+      <Box component="span" ref={chipsRef} sx={{ display: 'contents' }}>
+        {selected.slice(0, shown).map((option, index) => {
+          const { key, ...itemProps } = getItemProps({ index });
+          return (
+            <Chip
+              key={key}
+              size="small"
+              label={getLabel(option)}
+              // While measuring, chips keep their natural width. Afterwards they may shrink and truncate.
+              sx={{ minWidth: 0, flexShrink: count === null ? 0 : 1, '& .MuiChip-label': { pr: 0.5 }, '& .MuiChip-deleteIcon': { ml: 0 } }}
+              {...itemProps}
+            />
+          );
+        })}
+      </Box>
+      {count !== null && selected.length > count && (
+        <Box
+          component="span"
+          title={selected.slice(count).map(getLabel).join(', ')}
+          aria-label={`${selected.length - count} more selected`}
+          sx={{ flexShrink: 0, px: 0.5, fontSize: 'inherit' }}
+        >
+          {`+${selected.length - count}`}
+        </Box>
+      )}
+    </>
+  );
+}
+
+function renderChipsWithCount<Value>(getLabel: (value: Value) => string, fallback = 2) {
+  return (selected: Value[], getItemProps: AutocompleteRenderValueGetItemProps<true>) => (
+    <ChipsWithCount selected={selected} getItemProps={getItemProps} getLabel={getLabel} fallback={fallback} />
+  );
+}
+
+// Keeps the chips and the "+N" on one line, so the field keeps the same height.
+const oneLineChipsSx = { '& .MuiAutocomplete-inputRoot': { flexWrap: 'nowrap' } } as const;
+
+// What a multi-select filter shows once something is picked: the first selection, then "+N" for the rest.
+// The full list is in the tooltip.
+function SelectionSummary({ selected }: { selected: string[] }) {
+  return (
+    <Box component="span" title={selected.join(', ')} sx={{ display: 'inline-flex', gap: 0.5, minWidth: 0, whiteSpace: 'nowrap' }}>
+      <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        {selected[0]}
+      </Box>
+      {selected.length > 1 && <span aria-label={`${selected.length - 1} more selected`}>{`+${selected.length - 1}`}</span>}
+    </Box>
+  );
+}
+
+const SELECT_ALL = '__select_all__';
+
+// A filter: nothing selected means no filter. The field summarizes the picks as a count, and the clear icon
+// removes the whole filter in one click. `selectAll` adds a tri-state "Select all" row at the top of the list
+// (indeterminate when some are picked; clicking it selects all, or clears when any are picked).
+function MultiSelectFilterAutocomplete({ selectAll = false, label = 'User' }: { selectAll?: boolean; label?: string }) {
+  const [value, setValue] = useState<string[]>([filterUsers[0], filterUsers[1]]);
+  const allSelected = value.length === filterUsers.length;
+
+  return (
+    <Autocomplete
+      multiple
+      disableCloseOnSelect
+      size="small"
+      value={value}
+      onChange={(_event, next) => {
+        if (next.includes(SELECT_ALL)) {
+          setValue(value.length === 0 ? filterUsers : []);
+          return;
+        }
+        setValue(next);
+      }}
+      options={selectAll ? [SELECT_ALL, ...filterUsers] : filterUsers}
+      sx={{ width: 320, maxWidth: '100%', ...oneLineChipsSx }}
+      renderValue={renderChipsWithCount<string>((option) => option, 1)}
+      renderOption={(optionProps, option, state, ownerState) => {
+        if (option !== SELECT_ALL) return renderCheckboxOption(optionProps, option, state, ownerState);
+        const { key, ...rest } = optionProps;
+        return (
+          <li key={key} {...rest} aria-selected={allSelected}>
+            <Checkbox size="small" checked={allSelected} indeterminate={value.length > 0 && !allSelected} tabIndex={-1} disableRipple sx={{ pointerEvents: 'none' }} />
+            Select all
+          </li>
+        );
+      }}
+      renderInput={(params) => (
+        <TextField
+          {...params}
+          label={label}
+          size="small"
+          placeholder={value.length === 0 ? 'All' : undefined}
+          // Keeps password managers (1Password, LastPass) from adding their icon inside the field.
+          slotProps={{ ...params.slotProps, htmlInput: { ...params.slotProps.htmlInput, 'data-1p-ignore': true, 'data-lpignore': 'true', 'data-form-type': 'other' } }}
+        />
+      )}
+    />
+  );
+}
+
+const filterTags = ['Spring Campaign', 'Summer Sale', 'Back to School', 'Holiday Gifts', 'Clearance'];
+
+// A compact filter for a page header: no border or floating label, the bold name sits inline before the
+// value, and the X clears the filter. The arrow stays so it still reads as a dropdown. The text uses the small
+// body size in primary, the value in regular weight. With more than one pick it shows the first and a "+N".
+// The field fits its content so the icons sit right after the text.
+function InlineFilterAutocomplete() {
+  const [value, setValue] = useState<string[]>([filterTags[0], filterTags[1]]);
+
+  return (
+    <Autocomplete
+      multiple
+      disableCloseOnSelect
+      size="small"
+      options={filterTags}
+      value={value}
+      onChange={(_event, next) => setValue(next)}
+      popupIcon={<ArrowDropDownIcon fontSize="small" />}
+      clearIcon={<CloseIcon fontSize="small" />}
+      renderValue={(selected) => <SelectionSummary selected={selected} />}
+      renderOption={renderCheckboxOption}
+      slotProps={{ popper: { placement: 'bottom-start', sx: { '&&': { width: 'auto', minWidth: 220 } } } }}
+      sx={{
+        width: 'fit-content',
+        maxWidth: '100%',
+        // The input only receives focus and keys here, so it takes no room beside the value, except for the "All" placeholder.
+        '& .MuiAutocomplete-inputRoot': { flexWrap: 'nowrap', alignItems: 'center', pr: '0 !important', typography: 'body2', color: 'primary.main' },
+        '& .MuiAutocomplete-inputRoot .MuiAutocomplete-input': { flexGrow: 0, minWidth: 0, width: value.length === 0 ? '3ch' : 0, p: '0 !important' },
+        // "All" is a real value, not a hint, so it reads like the selected text instead of the grey placeholder.
+        '& .MuiAutocomplete-inputRoot .MuiAutocomplete-input::placeholder': { color: 'primary.main', opacity: 1 },
+        '& .MuiAutocomplete-endAdornment': { position: 'static', top: 'auto', right: 'auto', transform: 'none', display: 'flex', alignItems: 'center', alignSelf: 'center', ml: 0.5, gap: 0.25 },
+        '& .MuiAutocomplete-popupIndicator, & .MuiAutocomplete-clearIndicator': { color: 'primary.main', p: 0 },
+      }}
+      renderInput={(params) => (
+        <TextField
+          {...params}
+          fullWidth={false}
+          variant="standard"
+          placeholder="All"
+          slotProps={{
+            ...params.slotProps,
+            htmlInput: { ...params.slotProps.htmlInput, 'aria-label': 'Tags', 'data-1p-ignore': true, 'data-lpignore': 'true', 'data-form-type': 'other' },
+            input: {
+              ...params.slotProps.input,
+              disableUnderline: true,
+              startAdornment: (
+                <>
+                  <InputAdornment position="start" sx={{ mr: 0.5 }}>
+                    <Typography variant="body2" color="primary" sx={{ fontWeight: 'fontWeightBold' }}>
+                      Tags:
+                    </Typography>
+                  </InputAdornment>
+                  {params.slotProps.input.startAdornment}
+                </>
+              ),
+            },
+          }}
+        />
+      )}
+    />
+  );
+}
+
+const filterProjects = [
+  '(No linked projects)', 'Cancelled Project Cleanup', 'Missing Product Descriptions', 'Product Image Migration',
+  'Spring Collection Launch', 'Summer Catalog Refresh', 'Autumn Pricing Review', 'Winter Assortment Plan',
+  'Supplier Onboarding', 'Supplier Data Cleanup', 'Product Taxonomy Update', 'Product Bundles Rollout',
+  'Media Library Audit', 'Media Rights Review', 'Marketplace Syndication', 'Marketplace Content Fixes',
+  'Localization: German', 'Localization: French', 'Localization: Spanish', 'Localization: Swedish',
+];
+
+// A column filter with a long list. People narrow it with search, and "Select all" acts on the rows the
+// search leaves, so it is a bulk pick rather than a second way to say "no filter". Clear removes the filter.
+function LongListFilter() {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [selected, setSelected] = useState<string[]>(['(No linked projects)']);
+  const [query, setQuery] = useState('');
+  const visible = filterProjects.filter((project) => project.toLowerCase().includes(query.trim().toLowerCase()));
+  const allVisible = visible.length > 0 && visible.every((project) => selected.includes(project));
+  const someVisible = visible.some((project) => selected.includes(project));
+
+  const toggle = (project: string) =>
+    setSelected((current) => (current.includes(project) ? current.filter((item) => item !== project) : [...current, project]));
+  const toggleAllVisible = () =>
+    setSelected((current) => (allVisible ? current.filter((item) => !visible.includes(item)) : [...new Set([...current, ...visible])]));
+
+  return (
+    <>
+      <Button color="inherit" endIcon={<ArrowDropDownIcon />} onClick={(event) => setAnchor(event.currentTarget)} aria-haspopup="dialog">
+        {`Project: ${selected.length > 0 ? `${selected[0]}${selected.length > 1 ? ` +${selected.length - 1}` : ''}` : 'All'}`}
+      </Button>
+      <Popover
+        open={Boolean(anchor)}
+        anchorEl={anchor}
+        onClose={() => setAnchor(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        slotProps={{ paper: { sx: { width: 320, maxWidth: '100%' } } }}
+      >
+        <Stack sx={{ p: 1.5 }} spacing={1}>
+          <TextField size="small" placeholder="Search..." value={query} onChange={(event) => setQuery(event.target.value)} slotProps={{ htmlInput: { 'aria-label': 'Search projects', 'data-1p-ignore': true, 'data-lpignore': 'true', 'data-form-type': 'other' } }} />
+          <FormControlLabel
+            label="Select all"
+            control={<Checkbox size="small" checked={allVisible} indeterminate={someVisible && !allVisible} disabled={visible.length === 0} onChange={toggleAllVisible} />}
+          />
+          <Box role="group" aria-label="Projects" sx={{ maxHeight: 240, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
+            {visible.map((project) => (
+              <FormControlLabel
+                key={project}
+                label={project}
+                control={<Checkbox size="small" checked={selected.includes(project)} onChange={() => toggle(project)} />}
+              />
+            ))}
+            {visible.length === 0 && (
+              <Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>
+                No matches
+              </Typography>
+            )}
+          </Box>
+        </Stack>
+        <Divider />
+        <Box sx={{ p: 0.5 }}>
+          <Button size="small" disabled={selected.length === 0} onClick={() => setSelected([])}>
+            Clear
+          </Button>
+        </Box>
+      </Popover>
+    </>
+  );
+}
+
 // Same shape as the work areas tree: groups for the top-level sections, and the folder path under each name.
 function GroupedWorkAreasAutocomplete() {
   return (
@@ -325,6 +630,71 @@ import { renderCheckboxOption, renderRadioOption } from '@inriver/inflow-react';
   renderOption={renderRadioOption}
   renderInput={(params) => <TextField {...params} label="Category" />}
 />`;
+
+  const filterCode = `
+<Autocomplete
+  multiple
+  disableCloseOnSelect
+  size="small"
+  options={users}
+  value={value}
+  onChange={(_event, next) => setValue(next)}
+  // Nothing selected = no filter, so no "Select all". The field shows the first chips and "+N"; the X clears them all.
+  // renderChipsWithCount (from this demo) shows as many chips as fit in the field, then "+N", on one line.
+  renderValue={renderChipsWithCount((option) => option, 1)}
+  renderOption={renderCheckboxOption}
+  renderInput={(params) => <TextField {...params} label="User" placeholder={value.length === 0 ? 'All' : undefined} />}
+/>`;
+
+  const inlineCode = `
+<Autocomplete
+  multiple
+  disableCloseOnSelect
+  size="small"
+  options={tags}
+  value={value}
+  onChange={(_event, next) => setValue(next)}
+  popupIcon={<ArrowDropDownIcon fontSize="small" />}
+  clearIcon={<CloseIcon fontSize="small" />}
+  // First pick in regular weight, then "+N" when more than one is selected.
+  renderValue={(selected) => (
+    <span>{selected[0]}{selected.length > 1 && \` +\${selected.length - 1}\`}</span>
+  )}
+  renderOption={renderCheckboxOption}
+  sx={{
+    width: 'fit-content', // the icons sit right after the text
+    '& .MuiAutocomplete-inputRoot': { flexWrap: 'nowrap', pr: '0 !important', typography: 'body2', color: 'primary.main' },
+    '& .MuiAutocomplete-endAdornment': { position: 'static', display: 'flex', alignItems: 'center' },
+    '& .MuiAutocomplete-popupIndicator, & .MuiAutocomplete-clearIndicator': { color: 'primary.main' },
+  }}
+  renderInput={(params) => (
+    <TextField
+      {...params}
+      fullWidth={false}
+      variant="standard"
+      placeholder="All"
+      slotProps={{
+        ...params.slotProps,
+        htmlInput: { ...params.slotProps.htmlInput, 'aria-label': 'Tags' },
+        input: {
+          ...params.slotProps.input,
+          disableUnderline: true,
+          startAdornment: (
+            <>
+              <InputAdornment position="start">
+                <Typography variant="body2" color="primary" sx={{ fontWeight: 'fontWeightBold' }}>Tags:</Typography>
+              </InputAdornment>
+              {params.slotProps.input.startAdornment}
+            </>
+          ),
+        },
+      }}
+    />
+  )}
+/>
+
+// A field that always needs a value (priority, status): no clear icon.
+<Autocomplete disableClearable options={['High', 'Medium', 'Low']} defaultValue="Medium" renderInput={...} />`;
 
   const moreCode = `
 import { useId, useState } from 'react';
@@ -476,8 +846,9 @@ const workAreaFilter = createFilterOptions<WorkArea>({ stringify: (option) => [o
             disabled={props.disabled}
             disableClearable={props.disableClearable}
             size={props.size}
-            sx={{ width: 360 }}
+            sx={{ width: 360, ...oneLineChipsSx }}
             onChange={(_event, newValue) => setMultipleValue(newValue)}
+            renderValue={renderChipsWithCount<(typeof topFilms)[number]>((option) => option.label)}
             renderOption={renderCheckboxOption}
             renderInput={(params) => <TextField {...params} label="Movies" size={props.size} />}
           />
@@ -519,6 +890,8 @@ const workAreaFilter = createFilterOptions<WorkArea>({ stringify: (option) => [o
             disableCloseOnSelect
             options={topFilms}
             defaultValue={[topFilms[1]]}
+            sx={oneLineChipsSx}
+            renderValue={renderChipsWithCount<(typeof topFilms)[number]>((option) => option.label)}
             renderOption={renderCheckboxOption}
             renderInput={(params) => <TextField {...params} label="Multiple" />}
           />
@@ -545,7 +918,8 @@ const workAreaFilter = createFilterOptions<WorkArea>({ stringify: (option) => [o
           size="small"
           options={categories}
           defaultValue={[categories[0], categories[3]]}
-          sx={{ width: 380 }}
+          sx={{ width: 380, ...oneLineChipsSx }}
+          renderValue={renderChipsWithCount<string>((option) => option)}
           renderOption={renderCheckboxOption}
           renderInput={(params) => <TextField {...params} label="Categories" size="small" />}
         />
@@ -563,6 +937,83 @@ const workAreaFilter = createFilterOptions<WorkArea>({ stringify: (option) => [o
       </DemoFrame>
 
       <CodeBlock code={controlCode} language="tsx" />
+
+      <DemoFrame title="Multi-select filter (select, then clear)">
+        <Stack spacing={2}>
+          <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 560 }}>
+            Use this for filters, on a page or in a table column. Nothing selected means no filter, so by default a
+            filter has no &quot;Select all&quot; row: choosing everything and choosing nothing mean the same thing. The
+            field shows the first chips and a &quot;+N&quot; for the rest, like every multi-select, the list stays open while people pick, and the clear (X) icon removes
+            the whole filter at once.
+          </Typography>
+          <MultiSelectFilterAutocomplete />
+        </Stack>
+      </DemoFrame>
+
+      <DemoFrame title="Multi-select filter with Select all">
+        <Stack spacing={2}>
+          <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 560 }}>
+            The same filter with a &quot;Select all&quot; row at the top, for when people often want everything or
+            most of it, or when &quot;all&quot; is a real choice that differs from none, such as picking recipients. The
+            row is indeterminate when only some are picked. Clicking it selects everything, or clears when any are
+            picked. The clear (X) icon still removes the whole filter. In AG Grid set filters, this is the
+            default (Select All) row, and the Reset button removes the filter; its Clear button only unticks the
+            unapplied checkboxes.
+          </Typography>
+          <MultiSelectFilterAutocomplete selectAll label="Recipient" />
+        </Stack>
+      </DemoFrame>
+
+      <CodeBlock code={filterCode} language="tsx" />
+
+      <DemoFrame title="Compact header filter (inline label)">
+        <Stack spacing={2}>
+          <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 560 }}>
+            For smaller filters in a page header. The name sits inline before the value with no border or floating
+            label, in primary at the small text size with a bold name, a regular value and small icons placed right after the text, the arrow shows it is a dropdown, and the clear (X) icon appears before the arrow on hover or focus, as in the other dropdowns, and removes the
+            filter. Its space is kept so the arrow does not move. With more than one pick it shows the first and a &quot;+N&quot;. Empty reads &quot;All&quot;. Use the bordered field for forms and this one for a row of filters above a
+            table.
+          </Typography>
+          <InlineFilterAutocomplete />
+        </Stack>
+      </DemoFrame>
+
+      <CodeBlock code={inlineCode} language="tsx" />
+
+      <DemoFrame title="Required choices (no clear)">
+        <Stack spacing={2}>
+          <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 560 }}>
+            Rule: when a field always needs a value, such as priority, status or any either-or choice, set{' '}
+            <code>disableClearable</code> so there is no clear (X) icon. Clearing would leave an invalid empty state, and
+            people change the value by picking another option. Keep the clear icon for optional fields and for filters
+            where empty means &quot;no filter&quot;.
+          </Typography>
+          <Autocomplete
+            disableClearable
+            size="small"
+            options={['High', 'Medium', 'Low']}
+            defaultValue="Medium"
+            sx={{ width: 240 }}
+            renderInput={(params) => <TextField {...params} label="Priority" size="small" />}
+          />
+        </Stack>
+      </DemoFrame>
+
+      <DemoFrame title="Multi-select filter with a long list (table column)">
+        <Stack spacing={2}>
+          <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 560 }}>
+            For long lists, such as a table column filter, add search at the top. Here &quot;Select all&quot; earns its place:
+            it picks every row the search leaves, and it becomes indeterminate when only some are picked.
+            Searching &quot;Product&quot; and selecting all picks just those rows. The list scrolls, and the footer
+            &quot;Clear&quot; removes the whole filter. The trigger reads the first pick and a &quot;+N&quot;, or &quot;All&quot; when
+            nothing is selected. An AG Grid set filter matches this with its search box, the (Select All) row and a
+            Reset button.
+          </Typography>
+          <Box>
+            <LongListFilter />
+          </Box>
+        </Stack>
+      </DemoFrame>
 
       <DemoFrame title="Limit tags">
         <LimitTagsAutocomplete />
