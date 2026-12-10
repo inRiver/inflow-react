@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Box, IconButton, Tooltip, Typography } from '@mui/material';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import CheckIcon from '@mui/icons-material/Check';
@@ -10,6 +10,20 @@ import 'prismjs/components/prism-tsx';
 import 'prismjs/themes/prism-tomorrow.css';
 import copy from 'clipboard-copy';
 
+Prism.manual = true;
+
+function resolvePrismGrammar(language: string, plain: boolean): { grammar: Prism.Grammar; normalizedLanguage: string } | null {
+  const normalizedLanguage = language.toLowerCase();
+  if (plain || !normalizedLanguage || !Object.hasOwn(Prism.languages, normalizedLanguage)) {
+    return null;
+  }
+
+  const candidate = Prism.languages[normalizedLanguage];
+  return candidate && typeof candidate === 'object' && Object.keys(candidate).length > 0
+    ? { grammar: candidate, normalizedLanguage }
+    : null;
+}
+
 interface CodeBlockProps {
   code: string;
   language?: string;
@@ -18,12 +32,12 @@ interface CodeBlockProps {
 
 export const CodeBlock: React.FC<CodeBlockProps> = ({ code, language = 'tsx', plain = false }) => {
   const [copied, setCopied] = useState(false);
+  const resolved = useMemo(() => resolvePrismGrammar(language, plain), [language, plain]);
+  const prismLanguage = resolved?.normalizedLanguage ?? language.toLowerCase();
 
-  useEffect(() => {
-    if (!plain) {
-      Prism.highlightAll();
-    }
-  }, [code, language, plain]);
+  const highlightedHtml = useMemo(() => {
+    return resolved && code ? Prism.highlight(code, resolved.grammar, resolved.normalizedLanguage) : null;
+  }, [code, resolved]);
 
   const handleCopy = async () => {
     try {
@@ -83,6 +97,8 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ code, language = 'tsx', pl
       </Box>
       <Box 
         component="pre" 
+        tabIndex={plain ? undefined : 0}
+        className={plain ? undefined : `language-${prismLanguage}`}
         sx={{ 
           m: 0,
           px: 3,
@@ -108,9 +124,17 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ code, language = 'tsx', pl
         }}
       >
         {plain ? (
-          <code>{code}</code>
+          <code key="plain">{code}</code>
+        ) : highlightedHtml !== null ? (
+          <code
+            key="highlighted"
+            className={`language-${prismLanguage}`}
+            dangerouslySetInnerHTML={{ __html: highlightedHtml }}
+          />
         ) : (
-          <code className={`language-${language}`}>{code}</code>
+          <code key="text" className={`language-${prismLanguage}`}>
+            {code}
+          </code>
         )}
       </Box>
     </Box>
