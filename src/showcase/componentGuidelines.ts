@@ -1,6 +1,7 @@
 import type { GuidelineSection } from './GuidelineSections';
 
 export * from './componentGuidelines.batch1';
+export * from './componentGuidelines.batch2';
 
 /*
  * Guideline content for the component pages. Every component uses the same headings, in this order,

@@ -112,7 +112,7 @@ describe('component page guidelines', () => {
     expect(demoRegistry.detailpanel).toBeUndefined();
   });
 
-  it.each(['button', 'tooltip', 'alert', 'toast', 'snackbar', 'tabs', 'switch', 'checkbox', 'radio', 'select', 'autocomplete'])(
+  it.each(['button', 'tooltip', 'alert', 'toast', 'snackbar', 'tabs', 'switch', 'checkbox', 'radio', 'select', 'autocomplete', 'textfield', 'menu', 'togglebutton', 'checkboxgroup', 'radiogroup'])(
     '%s page shows headed guidelines and accessibility notes',
     (id) => {
       renderPage(id);
