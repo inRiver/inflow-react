@@ -38,11 +38,11 @@ const codeExample = `<ThemedRightPanel
   position="bottom" // sits over the page. Drag the handle up to see more columns.
   contained // demo only: keeps the panel inside the mock page instead of the viewport
   onClose={() => setOpen(false)}
-  aria-label="Panel title"
+  aria-label="Panel Title"
 >
   {({ requestClose }) => (
     <ThemedDetailPanel
-      title="Panel title"
+      title="Panel Title"
       subtitle="Subtitle"
       compact // title and actions in the header, no footer
       onClose={requestClose}
@@ -96,12 +96,12 @@ export function BottomPanelDemo() {
               position="bottom"
               contained
               variant="modal"
-              aria-label="Panel title"
+              aria-label="Panel Title"
               onClose={() => setOpen(false)}
             >
               {({ requestClose }) => (
                 <ThemedDetailPanel
-                  title="Panel title"
+                  title="Panel Title"
                   subtitle="Subtitle"
                   compact
                   onClose={requestClose}

@@ -17,7 +17,7 @@ describe('BottomPanelDemo', () => {
   it('shows a bottom panel open by default inside the mock page with no backdrop and the standard footer', async () => {
     renderWithInflow(<BottomPanelDemo />);
 
-    const panel = await screen.findByRole('complementary', { name: 'Panel title' });
+    const panel = await screen.findByRole('complementary', { name: 'Panel Title' });
     expect(panel).toHaveStyle({ bottom: '0px', height: '360px' });
     expect(screen.getByTestId('bottom-panel-mock-page')).toContainElement(panel);
     expect(screen.queryByTestId('right-panel-backdrop')).not.toBeInTheDocument();
@@ -28,7 +28,7 @@ describe('BottomPanelDemo', () => {
   it('shows the products in an AG Grid wide enough to scroll sideways', async () => {
     renderWithInflow(<BottomPanelDemo />);
 
-    const panel = await screen.findByRole('complementary', { name: 'Panel title' });
+    const panel = await screen.findByRole('complementary', { name: 'Panel Title' });
     expect(within(panel).getByTestId('mock-grid')).toBeInTheDocument();
     expect(gridMocks.props?.rowData).toHaveLength(12);
     expect(gridMocks.props?.columnDefs).toHaveLength(12);
@@ -38,7 +38,7 @@ describe('BottomPanelDemo', () => {
   it('keeps the primary disabled until a row is selected', async () => {
     renderWithInflow(<BottomPanelDemo />);
 
-    const panel = await screen.findByRole('complementary', { name: 'Panel title' });
+    const panel = await screen.findByRole('complementary', { name: 'Panel Title' });
     expect(within(panel).getByRole('button', { name: 'Button' })).toBeDisabled();
 
     act(() =>
@@ -52,11 +52,11 @@ describe('BottomPanelDemo', () => {
   it('closes with the X and opens again from the page header button', async () => {
     renderWithInflow(<BottomPanelDemo />);
 
-    const panel = await screen.findByRole('complementary', { name: 'Panel title' });
+    const panel = await screen.findByRole('complementary', { name: 'Panel Title' });
     fireEvent.click(within(panel).getByRole('button', { name: 'Close detail panel' }));
-    await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Panel title' })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Panel Title' })).not.toBeInTheDocument());
 
     fireEvent.click(screen.getByRole('button', { name: 'Open Panel' }));
-    expect(await screen.findByRole('complementary', { name: 'Panel title' })).toBeInTheDocument();
+    expect(await screen.findByRole('complementary', { name: 'Panel Title' })).toBeInTheDocument();
   });
 });
