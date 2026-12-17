@@ -110,12 +110,14 @@ All spacing is derived from the existing 4px Inflow scale and MUI `theme.spacing
 - **Breadcrumbs**: list every page above the current one as underlined links. They replace a back action, so a page with breadcrumbs has no back button.
 - **Page body**: use outlined primary buttons. The filled primary belongs to the page header.
 - **Dialog**: actions are right-aligned in the footer. Cancel is always present, outlined, and to the left of the primary.
-- **Panels** (`ThemedRightPanel` with `ThemedDetailPanel` or `ThemedChatPanel`): the close X sits at the top right in line with the title, and actions sit at the bottom right in a pinned footer. Cancel is always required.
+- **Panels** (`ThemedRightPanel` with `ThemedDetailPanel` or `ThemedChatPanel`): the close X sits at the top right in line with the title, and actions sit at the bottom right in a pinned footer. Cancel is always required. The bottom panel is the exception: its actions sit at the top right of the header as small outlined primary buttons, with no footer and no Cancel.
 - **Primary state**: the primary is disabled while mandatory fields are empty and enabled once they are filled.
 - **Labels**: button labels follow the Capitalization page (Title Case). Panel titles use Title Case. Dialog titles use sentence case.
 - **Usage**: one filled primary per surface. Buttons act on the current page; links navigate.
 
-### Right panel guidelines
+### Right panel and bottom panel guidelines
+
+These are two different panels. The right panel opens beside the page for forms and assistants. The bottom panel comes up over the page for content that is too wide for the right panel. The rules below are for the right panel unless they say bottom panel.
 
 - **Layout**: push panels sit below the global header, shift content left, and have no backdrop; the background stays interactive. Overlay panels cover the global header with a 50% black backdrop, push nothing, and lock background scroll. A 1px border separates the panel from the content behind it.
 - **Widths**: narrow 320px, medium 400px, wide 520px. Assistants default to 400px. The query editor and creation panels (signal, project) use 520px. An assistant invoked inside a creation panel inherits 520px.
@@ -124,6 +126,7 @@ All spacing is derived from the existing 4px Inflow scale and MUI `theme.spacing
 - **One panel at a time**: opening a second panel replaces the first, after the same discard confirmation when content is unsaved.
 - **Persistence**: the assistant panel stays open until the user closes it, and conversation history does not persist between sessions. This is current behavior and may change.
 - **Secondary views**: a CTA inside a panel can open a secondary view in place of the original, at the same width, with a back arrow (`onBack`) in the header. An assistant opened this way inside a creation panel returns to it with the back arrow.
+- **Bottom panel**: `ThemedRightPanel` with `position="bottom"` and a compact `ThemedDetailPanel`. It sits over the page with no backdrop, no push mode, no scroll lock and no drop shadow. Height starts at 360px and is dragged between 200px and 90% of the viewport from a pill with a dotted grip on the top edge. The actions sit at the top right of the header before the X, as small outlined primary buttons, with no footer and no Cancel.
 - **Reference**: the scenarios table (query editor, assistants, create signal, create project, nested query assistant) lives on the Right Panel page.
 
 ### ThemedAppNav
