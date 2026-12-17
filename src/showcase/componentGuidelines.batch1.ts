@@ -750,7 +750,7 @@ export const RADIO_GUIDELINES: GuidelineSection[] = [
   {
     heading: 'Content',
     rules: [
-      'Radio labels use sentence case, like checkbox and switch labels.',
+      `Radio labels use sentence case, per ${CAPITALIZATION_PAGE}.`,
       'Keep labels short and let them wrap under the control. Do not truncate them.',
     ],
   },
@@ -824,6 +824,7 @@ export const SELECT_GUIDELINES: GuidelineSection[] = [
     heading: 'Content',
     rules: [
       `Form labels use sentence case, per ${CAPITALIZATION_PAGE} ("Email address").`,
+      `Option labels use sentence case, per ${CAPITALIZATION_PAGE}.`,
       'Keep option labels short and parallel in structure.',
     ],
   },
@@ -872,7 +873,7 @@ export const SELECT_ACCESSIBILITY: GuidelineSection[] = [
   {
     heading: 'Known issues',
     rules: [
-      'GOV.UK reports that people find a select hard to close, type in and scroll, which is why a long list should be an autocomplete.',
+      'People find a select hard to close, type in and scroll, which is why a long list should be an autocomplete.',
     ],
   },
 ];

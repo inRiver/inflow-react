@@ -57,6 +57,7 @@ export const TEXTFIELD_GUIDELINES: GuidelineSection[] = [
     heading: 'Content',
     rules: [
       `Labels use sentence case with no trailing colon, per ${CAPITALIZATION_PAGE} ("Email address").`,
+      `Helper text uses sentence case, per ${CAPITALIZATION_PAGE}.`,
       'Placeholder text, if you use it, is optional and uses sentence case ("Enter your email").',
       'Error messages use sentence case and end with a period.',
       'Keep labels short.',
@@ -262,6 +263,7 @@ export const TOGGLEBUTTON_GUIDELINES: GuidelineSection[] = [
   {
     heading: 'Content',
     rules: [
+      `Labels use sentence case, per ${CAPITALIZATION_PAGE}.`,
       'Use short nouns or noun phrases of one to three words, not actions.',
       'Keep every label on one line.',
     ],
@@ -431,7 +433,7 @@ export const RADIOGROUP_GUIDELINES: GuidelineSection[] = [
   {
     heading: 'Content',
     rules: [
-      'Radio labels use sentence case, like checkbox and switch labels.',
+      `Radio labels use sentence case, per ${CAPITALIZATION_PAGE}.`,
       'Keep labels short and do not truncate them.',
     ],
   },

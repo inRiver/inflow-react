@@ -21,7 +21,7 @@ All notable changes to `@inriver/inflow-react` are documented here. This project
 
 ### Changed
 - Showcase-only: the Dialog guideline for opening a dialog from a dialog now says to avoid it and never stack more than two.
-- Showcase-only: the Capitalization page has "Tabs" (sentence case, for example "Activity log") and "Panel Titles" (Title Case, for example "Edit Product") rows, next to Modals (sentence case).
+- Showcase-only: the Capitalization page has "Radio Labels", "Toggle Button Labels", "Select Options", "Helper Text" and "Tabs" (all sentence case) and "Panel Titles" (Title Case, for example "Edit Product") rows, next to Modals (sentence case). The Error Messages example is now generic text.
 - Showcase-only: the Detail Panel and Right Panel Pattern pages are part of the Right Panel page. `#/components/detailpanel` and `#/components/rightpanelpattern` redirect to `#/components/rightpanel`, the Patterns category lists only Table Page and Detail Page, and the push, overlay and chat layouts recipe moved to the bottom of the Right Panel page.
 - Showcase-only: right panel and detail panel demos use small text fields, a Cancel and a primary in the footer (disabled until mandatory fields are filled) and Title Case button labels.
 - Showcase-only: the default Actions guideline no longer says "sentence-case labels", which contradicted the Capitalization page (buttons use Title Case). The Page Header demo labels follow it ("Save Changes"), and the Dialog demo title is sentence case ("Dialog title").
