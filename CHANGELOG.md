@@ -4,6 +4,9 @@ All notable changes to `@inriver/inflow-react` are documented here. This project
 
 ## [Unreleased]
 
+### Changed
+- `ThemedDialog` title bar is shorter: vertical padding went from 24px to 12px (the title bar is about 64px tall instead of 88px). Side padding, title size and the close button are unchanged. This is a visual change for every consumer of `ThemedDialog` (library-facing).
+
 ## [4.1.0] - 2026-12-10
 
 ### Added
