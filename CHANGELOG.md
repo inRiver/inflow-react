@@ -4,6 +4,16 @@ All notable changes to `@inriver/inflow-react` are documented here. This project
 
 ## [Unreleased]
 
+### Added
+- Added an optional `icon` prop to `ThemedPageHeader`: a decorative icon in the circle before the title, shown when there is no `onBack`, for pages that use breadcrumbs instead of a back action (library-facing).
+- Showcase-only: component pages can show headed Guidelines and Accessibility sections (When to use, When not to use, Where actions go, Content, Related) with rule lists and tables, through `guidelineSections` and `accessibilitySections` in the demo registry.
+- Showcase-only: Page Header and Dialog pages have headed guidelines for when to use each, where actions go, breadcrumbs (they list every page above the current one and replace a back action) and content, plus component-specific Accessibility notes with known issues.
+- Showcase-only: `DESIGN.md` documents action placement for the page header, page body, dialog and panels.
+
+### Changed
+- Showcase-only: the default Actions guideline no longer says "sentence-case labels", which contradicted the Capitalization page (buttons use Title Case). The Page Header demo labels follow it ("Save Changes"), and the Dialog demo title is sentence case ("Dialog title").
+- Showcase-only: the Page Header demo's breadcrumb example shows a page icon in the circle instead of a back arrow.
+
 ## [4.1.0] - 2026-12-10
 
 ### Added

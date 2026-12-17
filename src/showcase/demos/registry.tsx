@@ -1,4 +1,11 @@
 import type { ComponentType } from 'react';
+import type { GuidelineSection } from '../GuidelineSections';
+import {
+  DIALOG_ACCESSIBILITY,
+  DIALOG_GUIDELINES,
+  PAGE_HEADER_ACCESSIBILITY,
+  PAGE_HEADER_GUIDELINES,
+} from '../componentGuidelines';
 import * as demos from './index';
 
 export type ComponentMaturityStatus = 'Ready' | 'Beta' | 'Deprecated';
@@ -6,6 +13,10 @@ export type ComponentMaturityStatus = 'Ready' | 'Beta' | 'Deprecated';
 export interface ComponentDocMeta {
   maturityStatus?: ComponentMaturityStatus;
   guidelines?: string[];
+  /** Headed guideline sections. When set, the Guidelines section renders these instead of `guidelines`. */
+  guidelineSections?: GuidelineSection[];
+  /** Headed accessibility sections. When set, the Accessibility section renders these instead of the generic note. */
+  accessibilitySections?: GuidelineSection[];
   muiDocsUrl?: string;
 }
 
@@ -88,7 +99,7 @@ const getDefaultGuidelines = (componentId: string): string[] => {
   if (componentGroups.actions.has(componentId)) {
     return [
       'Keep one action visually primary within the same view.',
-      'Prefer short, sentence-case labels that describe the result.',
+      'Prefer short labels that describe the result, capitalized per the Capitalization page.',
       'Group secondary actions nearby instead of adding more emphasis states.',
     ];
   }
@@ -167,6 +178,8 @@ export const getComponentDocMeta = (
 ) => ({
   maturityStatus: entry?.meta?.maturityStatus,
   guidelines: entry?.meta?.guidelines ?? getDefaultGuidelines(componentId),
+  guidelineSections: entry?.meta?.guidelineSections,
+  accessibilitySections: entry?.meta?.accessibilitySections,
   muiDocsUrl: entry?.meta?.muiDocsUrl ?? getDefaultMuiDocsUrl(componentId),
 });
 
@@ -205,7 +218,7 @@ export const demoRegistry: Record<string, DemoRegistryEntry> = {
   circularprogress: createEntry(demos.CircularProgressDemo),
   snackbar: createEntry(demos.SnackbarDemo),
   toast: createEntry(demos.ToastDemo, { maturityStatus: 'Beta' }),
-  dialog: createEntry(demos.DialogDemo),
+  dialog: createEntry(demos.DialogDemo, { guidelineSections: DIALOG_GUIDELINES, accessibilitySections: DIALOG_ACCESSIBILITY }),
   skeleton: createEntry(demos.SkeletonDemo),
   tabs: createEntry(demos.TabsDemo),
   breadcrumbs: createEntry(demos.BreadcrumbsDemo),
@@ -217,7 +230,7 @@ export const demoRegistry: Record<string, DemoRegistryEntry> = {
   chatpanel: createEntry(demos.ChatPanelDemo, { maturityStatus: 'Beta' }),
   detailpanel: createEntry(demos.DetailPanelDemo, { maturityStatus: 'Beta' }),
   filetypeicon: createEntry(demos.ThemedFileTypeIconDemo, { maturityStatus: 'Beta' }),
-  pageheader: createEntry(demos.PageHeaderDemo, { maturityStatus: 'Beta' }),
+  pageheader: createEntry(demos.PageHeaderDemo, { maturityStatus: 'Beta', guidelineSections: PAGE_HEADER_GUIDELINES, accessibilitySections: PAGE_HEADER_ACCESSIBILITY }),
   rightpanel: createEntry(demos.RightPanelDemo, { maturityStatus: 'Beta' }),
   appbar: createEntry(demos.AppBarDemo),
   drawer: createEntry(demos.DrawerDemo),

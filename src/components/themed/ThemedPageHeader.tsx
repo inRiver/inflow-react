@@ -22,6 +22,11 @@ export interface PageHeaderProps {
    */
   titleComponent?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'span' | 'div';
   onBack?: () => void;
+  /**
+   * Icon shown in the circle before the title when there is no `onBack`. Use an icon that relates to the page,
+   * for example a collection icon on a collection page. Pass `aria-hidden` icons; it is decorative.
+   */
+  icon?: ReactNode;
   actions?: PageHeaderAction[];
   style?: CSSProperties;
   /** Composable MUI system styles, merged after the header's defaults. */
@@ -37,7 +42,7 @@ export type ThemedPageHeaderProps = PageHeaderProps;
  * and page-level actions.
  */
 export const ThemedPageHeader = forwardRef<HTMLDivElement, ThemedPageHeaderProps>(
-  ({ eyebrow, breadcrumbs, title, titleComponent = 'h1', onBack, actions = [], style, sx }, ref) => (
+  ({ eyebrow, breadcrumbs, title, titleComponent = 'h1', onBack, icon, actions = [], style, sx }, ref) => (
     <Box
       ref={ref}
       style={style}
@@ -70,6 +75,25 @@ export const ThemedPageHeader = forwardRef<HTMLDivElement, ThemedPageHeaderProps
         >
           <ArrowBackOutlinedIcon />
         </IconButton>
+      )}
+
+      {!onBack && icon && (
+        <Box
+          aria-hidden
+          sx={(theme) => ({
+            alignItems: 'center',
+            backgroundColor: theme.palette.primary.main,
+            borderRadius: '50%',
+            color: theme.palette.primary.contrastText,
+            display: 'flex',
+            flexShrink: 0,
+            height: 40,
+            justifyContent: 'center',
+            width: 40,
+          })}
+        >
+          {icon}
+        </Box>
       )}
 
       <Box sx={{ display: 'flex', flex: 1, flexDirection: 'column', minWidth: 0 }}>

@@ -104,6 +104,17 @@ All spacing is derived from the existing 4px Inflow scale and MUI `theme.spacing
 - **Layout**: the grid is the scroll owner inside a min-height-safe flex workspace.
 - **Usage rule**: use AG Grid with the Inflow theme for every single or focused product data table. Use MUI `Table` only for compact, read-only summaries embedded in composite surfaces such as chat. Keep the legacy `ThemedTable` as a showcase comparison, not a recommendation for new product work.
 
+### Action placement
+
+- **Page header**: page-level actions sit at the top right, in line with the title. Order them by priority from the right edge: the filled primary is furthest right, the outlined action next to it, and so on.
+- **Breadcrumbs**: list every page above the current one as underlined links. They replace a back action, so a page with breadcrumbs has no back button.
+- **Page body**: use outlined primary buttons. The filled primary belongs to the page header.
+- **Dialog**: actions are right-aligned in the footer. Cancel is always present, outlined, and to the left of the primary.
+- **Panels** (`ThemedRightPanel` with `ThemedDetailPanel` or `ThemedChatPanel`): the close X sits at the top right in line with the title, and actions sit at the bottom right in a pinned footer. Cancel is always required.
+- **Primary state**: the primary is disabled while mandatory fields are empty and enabled once they are filled.
+- **Labels**: button labels follow the Capitalization page (Title Case). Dialog and panel titles use sentence case.
+- **Usage**: one filled primary per surface. Buttons act on the current page; links navigate.
+
 ### ThemedAppNav
 
 - **Structure**: fixed 72px `nav` rail with primary items and optional pinned footer items.

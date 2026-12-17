@@ -1,0 +1,90 @@
+import { screen, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderWithInflow } from '../test/renderWithInflow';
+import { demoRegistry, getComponentDocMeta } from '../showcase/demos/registry';
+import { ComponentPage } from './ComponentPage';
+
+function renderPage(componentName: string) {
+  return renderWithInflow(
+    <MemoryRouter initialEntries={[`/components/${componentName}`]}>
+      <Routes>
+        <Route path="/components/:componentName" element={<ComponentPage />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+class StubIntersectionObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return [];
+  }
+}
+
+beforeEach(() => {
+  vi.stubGlobal('IntersectionObserver', StubIntersectionObserver);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+const sharedHeadings = ['When to use', 'When not to use', 'Related'];
+
+describe('component page guidelines', () => {
+  it.each(['pageheader', 'dialog'])(
+    '%s uses the shared headings in its Guidelines section',
+    (id) => {
+      const sections = getComponentDocMeta(id, demoRegistry[id]).guidelineSections ?? [];
+      const headings = sections.map((section) => section.heading);
+      sharedHeadings.forEach((heading) => expect(headings).toContain(heading));
+      expect(headings.indexOf('When to use')).toBeLessThan(headings.indexOf('When not to use'));
+    },
+  );
+
+  it('renders the headed guidelines inside the Guidelines section, not under the demo', () => {
+    renderPage('pageheader');
+
+    const guidelines = document.getElementById('guidelines') as HTMLElement;
+    expect(within(guidelines).getByRole('heading', { name: 'Where actions go' })).toBeInTheDocument();
+    expect(within(guidelines).getByRole('heading', { name: 'When not to use' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Panel guidelines' })).not.toBeInTheDocument();
+  });
+
+  it('falls back to the category bullets for components without headed guidelines', () => {
+    renderPage('chip');
+
+    const guidelines = document.getElementById('guidelines') as HTMLElement;
+    expect(within(guidelines).getByText(/baseline usage patterns/)).toBeInTheDocument();
+  });
+
+  it.each(['pageheader', 'dialog'])(
+    'renders component-specific accessibility notes and known issues for %s',
+    (id) => {
+      renderPage(id);
+
+      const accessibility = document.getElementById('accessibility') as HTMLElement;
+      expect(within(accessibility).getByRole('heading', { name: 'Current behavior' })).toBeInTheDocument();
+      expect(within(accessibility).getByRole('heading', { name: 'Known issues' })).toBeInTheDocument();
+      expect(within(accessibility).queryByText(/follows the accessibility behavior of its underlying UI library/)).not.toBeInTheDocument();
+    },
+  );
+
+  it('keeps the generic accessibility note for components without specific notes', () => {
+    renderPage('chip');
+
+    const accessibility = document.getElementById('accessibility') as HTMLElement;
+    expect(within(accessibility).getByText(/follows the accessibility behavior/)).toBeInTheDocument();
+  });
+
+  it('documents that breadcrumbs replace the back action on the Page Header page', () => {
+    renderPage('pageheader');
+
+    const guidelines = document.getElementById('guidelines') as HTMLElement;
+    expect(within(guidelines).getByRole('heading', { name: 'Breadcrumbs' })).toBeInTheDocument();
+    expect(within(guidelines).getByText(/Breadcrumbs replace a back action/)).toBeInTheDocument();
+  });
+});
