@@ -17,8 +17,8 @@ const MESSAGE_CHOOSING: GuidelineSection = {
     columns: ['Use', 'When'],
     rows: [
       ['Alert', 'A message about the page or a section that stays until it is fixed or dismissed. One line.'],
-      ['Toast (ThemedToast)', 'Prominent guidance or a persistent page-level message, with at most one short action. One line.'],
-      ['Snackbar', 'A short confirmation of something the user just did. It can disappear.'],
+      ['Toast (ThemedToast)', 'Prominent guidance or a persistent page-level message, with at most one short action. One line. It sits at the top of the page and pushes the content below it down.'],
+      ['Snackbar', 'A short confirmation of something the user just did. It floats over the page, does not push content, and can disappear.'],
       ['Dialog', 'A message that people must answer before they can continue.'],
       ['Field error text', 'A problem with one form field.'],
     ],
@@ -353,6 +353,7 @@ export const TOAST_GUIDELINES: GuidelineSection[] = [
     heading: 'Behavior',
     rules: [
       'ThemedToast is an inline banner. It stays until the user dismisses it with onClose or the cause is resolved.',
+      'Place it at the top of the page, above the content. It is part of the page layout, so it pushes the content below it down instead of covering it.',
       'Informational guidance has no action or dismiss button unless the product flow needs one.',
       'It takes one action, as a single underlined text button.',
       'Show one at a time. Do not stack banners.',
@@ -429,7 +430,7 @@ export const SNACKBAR_GUIDELINES: GuidelineSection[] = [
       'MUI does not hide a snackbar on its own. Set autoHideDuration for a confirmation, and never auto-hide an error or a warning.',
       'The timer pauses while the pointer is over the snackbar and while the window is not focused.',
       'The snackbar closes on Esc. onClose receives the reason, so you decide what to do.',
-      'The default position is the bottom left. Keep the same position everywhere in a product.',
+      'A snackbar floats over the page and does not push content. The default position is the bottom left. Keep the same position everywhere in a product.',
       'Show one at a time. Add at most one action, and give people another way to reach it, because the snackbar can disappear.',
     ],
   },
