@@ -5,6 +5,8 @@ import {
   DIALOG_GUIDELINES,
   PAGE_HEADER_ACCESSIBILITY,
   PAGE_HEADER_GUIDELINES,
+  RIGHT_PANEL_ACCESSIBILITY,
+  RIGHT_PANEL_GUIDELINES,
 } from '../componentGuidelines';
 import * as demos from './index';
 
@@ -209,7 +211,6 @@ export const demoRegistry: Record<string, DemoRegistryEntry> = {
   }),
   tablepagepattern: createEntry(demos.TablePagePatternDemo),
   detailpagepattern: createEntry(demos.DetailPagePatternDemo),
-  rightpanelpattern: createEntry(demos.RightPanelPatternDemo),
   card: createEntry(demos.CardDemo),
   list: createEntry(demos.ListDemo),
   accordion: createEntry(demos.AccordionDemo),
@@ -228,10 +229,9 @@ export const demoRegistry: Record<string, DemoRegistryEntry> = {
   paper: createEntry(demos.PaperDemo),
   appnav: createEntry(demos.AppNavDemo, { maturityStatus: 'Beta' }),
   chatpanel: createEntry(demos.ChatPanelDemo, { maturityStatus: 'Beta' }),
-  detailpanel: createEntry(demos.DetailPanelDemo, { maturityStatus: 'Beta' }),
   filetypeicon: createEntry(demos.ThemedFileTypeIconDemo, { maturityStatus: 'Beta' }),
   pageheader: createEntry(demos.PageHeaderDemo, { maturityStatus: 'Beta', guidelineSections: PAGE_HEADER_GUIDELINES, accessibilitySections: PAGE_HEADER_ACCESSIBILITY }),
-  rightpanel: createEntry(demos.RightPanelDemo, { maturityStatus: 'Beta' }),
+  rightpanel: createEntry(demos.RightPanelDemo, { maturityStatus: 'Beta', guidelineSections: RIGHT_PANEL_GUIDELINES, accessibilitySections: RIGHT_PANEL_ACCESSIBILITY }),
   appbar: createEntry(demos.AppBarDemo),
   drawer: createEntry(demos.DrawerDemo),
   container: createEntry(demos.ContainerDemo),

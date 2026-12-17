@@ -8,14 +8,22 @@ import { PropsPlayground, type PropSchema } from '../PropsPlayground';
 const codeExample = `import { ThemedDetailPanel, ThemedDetailPanelSection } from '@inriver/inflow-react';
 
 <ThemedDetailPanel
-  title="Edit product"
+  title="Edit Product"
   onClose={handleClose}
-  actions={<Button variant="contained">Save</Button>}
+  actions={
+    <>
+      <Button variant="outlined" onClick={handleClose}>Cancel</Button>
+      <Button variant="contained" disabled={!name} onClick={handleSave}>Save Changes</Button>
+    </>
+  }
 >
   <ThemedDetailPanelSection title="Details">
-    <TextField label="Product name" fullWidth />
+    <TextField label="Product name" size="small" required value={name} onChange={handleName} fullWidth />
   </ThemedDetailPanelSection>
-</ThemedDetailPanel>`;
+</ThemedDetailPanel>
+
+// Secondary view: replaces the original in place, same width, back arrow in the header.
+<ThemedDetailPanel title="Choose Catalog" onBack={showMainView} onClose={handleClose} actions={...} />`;
 
 const detailPanelSchema: PropSchema[] = [
   { name: 'title', type: 'text' },
@@ -25,39 +33,79 @@ const detailPanelSchema: PropSchema[] = [
 
 export function DetailPanelDemo() {
   const [playgroundProps, setPlaygroundProps] = useState<Record<string, unknown>>({
-    title: 'Edit product',
+    title: 'Edit Product',
     showActions: true,
     showClose: true,
   });
-  const title = typeof playgroundProps.title === 'string' ? playgroundProps.title : 'Edit product';
+  const [view, setView] = useState<'main' | 'secondary'>('main');
+  const [name, setName] = useState('Canvas backpack');
+  const [catalog, setCatalog] = useState('Spring collection');
+  const title = typeof playgroundProps.title === 'string' ? playgroundProps.title : 'Edit Product';
   const showActions = playgroundProps.showActions === true;
   const showClose = playgroundProps.showClose === true;
+  const onClose = showClose ? () => undefined : undefined;
 
   return (
     <>
       <DemoFrame title="Detail panel">
         <Box sx={{ height: 480, maxWidth: 480, border: 1, borderColor: 'divider', overflow: 'hidden' }}>
-          <ThemedDetailPanel
-            title={title}
-            onClose={showClose ? () => undefined : undefined}
-            actions={showActions ? (
-              <>
-                <Button variant="outlined">Cancel</Button>
-                <Button variant="contained">Save changes</Button>
-              </>
-            ) : undefined}
-          >
-            <ThemedDetailPanelSection title="Details">
-              <TextField label="Product name" defaultValue="Canvas backpack" fullWidth />
-              <TextField label="SKU" defaultValue="BAG-1042" fullWidth />
-            </ThemedDetailPanelSection>
-            <ThemedDetailPanelSection
-              title="Publication"
-              headerAction={<Switch defaultChecked slotProps={{ input: { 'aria-label': 'Publish product' } }} />}
+          {view === 'main' ? (
+            <ThemedDetailPanel
+              title={title}
+              onClose={onClose}
+              actions={showActions ? (
+                <>
+                  <Button variant="outlined">Cancel</Button>
+                  <Button variant="contained" disabled={name.trim() === ''}>Save Changes</Button>
+                </>
+              ) : undefined}
             >
-              <TextField label="Catalog" defaultValue="Spring collection" fullWidth />
-            </ThemedDetailPanelSection>
-          </ThemedDetailPanel>
+              <ThemedDetailPanelSection title="Details">
+                <TextField
+                  label="Product name"
+                  size="small"
+                  required
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  fullWidth
+                />
+                <TextField label="SKU" size="small" defaultValue="BAG-1042" fullWidth />
+              </ThemedDetailPanelSection>
+              <ThemedDetailPanelSection
+                title="Publication"
+                headerAction={<Switch defaultChecked slotProps={{ input: { 'aria-label': 'Publish product' } }} />}
+              >
+                <TextField label="Catalog" size="small" value={catalog} fullWidth slotProps={{ input: { readOnly: true } }} />
+                <Box>
+                  <Button variant="outlined" onClick={() => setView('secondary')}>Choose Catalog</Button>
+                </Box>
+              </ThemedDetailPanelSection>
+            </ThemedDetailPanel>
+          ) : (
+            <ThemedDetailPanel
+              title="Choose Catalog"
+              onBack={() => setView('main')}
+              onClose={onClose}
+              actions={
+                <>
+                  <Button variant="outlined" onClick={() => setView('main')}>Cancel</Button>
+                  <Button
+                    variant="contained"
+                    onClick={() => {
+                      setCatalog('Summer collection');
+                      setView('main');
+                    }}
+                  >
+                    Apply
+                  </Button>
+                </>
+              }
+            >
+              <ThemedDetailPanelSection title="Catalogs">
+                <TextField label="Search catalogs" size="small" fullWidth />
+              </ThemedDetailPanelSection>
+            </ThemedDetailPanel>
+          )}
         </Box>
       </DemoFrame>
 

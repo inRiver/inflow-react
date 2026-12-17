@@ -5,6 +5,10 @@ All notable changes to `@inriver/inflow-react` are documented here. This project
 ## [Unreleased]
 
 ### Added
+- Added an optional `onBack` prop to `ThemedDetailPanel`: a back arrow before the title, for a secondary view that replaces the original in place (library-facing).
+- Added optional `onBack` and `backAriaLabel` props to `ThemedChatPanel`, for an assistant nested in another panel; the back arrow sits before the assistant pill (library-facing).
+- Showcase-only: the Right Panel page has headed guidelines and Accessibility notes: Panel types, When to use, When not to use, Where actions go, the Core rules, Panel widths, Secondary views and Panel scenarios tables from the Right Panel Specs worksheet, and known issues.
+- Showcase-only: a "Create signal" Right Panel scenario (a 520px overlay with a disabled primary until the name is filled and a nested Query Assistant with a back arrow), and a Detail Panel secondary view.
 - Added an optional `icon` prop to `ThemedPageHeader`: a decorative icon in the circle before the title, shown when there is no `onBack`, for pages that use breadcrumbs instead of a back action (library-facing).
 - Showcase-only: component pages can show headed Guidelines and Accessibility sections (When to use, When not to use, Where actions go, Content, Related) with rule lists and tables, through `guidelineSections` and `accessibilitySections` in the demo registry.
 - Showcase-only: Page Header and Dialog pages have headed guidelines for when to use each, where actions go, breadcrumbs (they list every page above the current one and replace a back action) and content, plus component-specific Accessibility notes with known issues.
@@ -12,6 +16,8 @@ All notable changes to `@inriver/inflow-react` are documented here. This project
 
 ### Changed
 - Showcase-only: the Capitalization page has a "Panel Titles" row (Title Case, for example "Edit Product"), next to Modals (sentence case).
+- Showcase-only: the Detail Panel and Right Panel Pattern pages are part of the Right Panel page. `#/components/detailpanel` and `#/components/rightpanelpattern` redirect to `#/components/rightpanel`, the Patterns category lists only Table Page and Detail Page, and the push, overlay and chat layouts recipe moved to the bottom of the Right Panel page.
+- Showcase-only: right panel and detail panel demos use small text fields, a Cancel and a primary in the footer (disabled until mandatory fields are filled) and Title Case button labels.
 - Showcase-only: the default Actions guideline no longer says "sentence-case labels", which contradicted the Capitalization page (buttons use Title Case). The Page Header demo labels follow it ("Save Changes"), and the Dialog demo title is sentence case ("Dialog title").
 - Showcase-only: the Page Header demo's breadcrumb example shows a page icon in the circle instead of a back arrow.
 

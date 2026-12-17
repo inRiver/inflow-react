@@ -108,6 +108,185 @@ export const DIALOG_GUIDELINES: GuidelineSection[] = [
   },
 ];
 
+const PANEL_ACTION_RULES = [
+  'The close X sits at the top right, in line with the title.',
+  'Actions sit at the bottom right in a pinned footer.',
+  'Cancel is always required. It is the outlined action to the left of the primary.',
+  ...SHARED_ACTION_RULES,
+  CAPITALIZATION_RULE,
+];
+
+export const RIGHT_PANEL_GUIDELINES: GuidelineSection[] = [
+  {
+    heading: 'Panel types',
+    intro: 'A right panel is one shell, ThemedRightPanel, that hosts different content. Every type follows the same action and dismissal rules.',
+    table: {
+      columns: ['Type', 'Component', 'Use for'],
+      rows: [
+        ['Detail panel', 'ThemedDetailPanel inside ThemedRightPanel', 'Editing or creating a record: title row, scrollable sections and a pinned footer.'],
+        ['Assistant', 'ThemedChatPanel inside ThemedRightPanel', 'Assistant conversations.'],
+      ],
+    },
+  },
+  {
+    heading: 'When to use',
+    rules: [
+      'For assistants, query editors and creation forms that users work on alongside the page.',
+      'Use a push panel when the page should stay visible and interactive.',
+      'Use an overlay panel when the task needs focus and the page should be blocked.',
+    ],
+  },
+  {
+    heading: 'When not to use',
+    rules: [
+      'For a short confirmation or a decision that must block the page. Use a Dialog.',
+      'For tasks that need a whole page of their own.',
+      'To open a second panel next to the first. Only one panel can be open at a time.',
+    ],
+  },
+  {
+    heading: 'Where actions go',
+    rules: PANEL_ACTION_RULES,
+  },
+  {
+    heading: 'Core rules',
+    intro: 'These rules apply to every panel without exception.',
+    table: {
+      columns: ['Property', 'Rule'],
+      rows: [
+        ['Dismiss', 'X button top right, in line with the title, and a Cancel button in the footer.'],
+        ['Left edge', 'A 1px border separates the panel from the content behind it.'],
+        [
+          'Layout',
+          'Push panels sit below the global header. Content shifts left and there is no backdrop. Overlay panels cover the global header and the full viewport with a 50% black backdrop, and nothing is pushed.',
+        ],
+        [
+          'Background scroll',
+          'Push panels: the background stays interactive, so users can scroll and interact with the shifted content. Overlay panels: background scroll is locked while the panel is open.',
+        ],
+        [
+          'Persistence',
+          'The assistant panel stays open until the user closes it. Conversation history does not persist between sessions. This is how the system works today and may change later.',
+        ],
+        [
+          'Unsaved state',
+          'Dismissing a panel with unsaved content shows a confirmation. Title: "Discard changes?" Body: "Your progress will be lost." Actions: Discard (secondary) and Keep Editing (primary).',
+        ],
+        [
+          'One panel at a time',
+          'Only one panel can be open at a time. Opening a second while unsaved content exists shows "Discard changes?", then replaces the current panel.',
+        ],
+        [
+          'Panel widths',
+          'Assistants: 400px by default. Query editor: 520px. Creation panels (signal, project): 520px. An assistant invoked inside a creation panel inherits 520px.',
+        ],
+        [
+          'Secondary views',
+          'A CTA inside a panel can open a secondary view in place of the original, at the same width, with a back arrow in the header to return.',
+        ],
+      ],
+    },
+  },
+  {
+    heading: 'Panel widths',
+    table: {
+      columns: ['Preset', 'Width'],
+      rows: [
+        ['Narrow', '320px'],
+        ['Medium', '400px'],
+        ['Wide', '520px'],
+      ],
+    },
+  },
+  {
+    heading: 'Secondary views',
+    rules: [
+      'A CTA inside the panel can open a secondary view in place of the original, at the same width.',
+      'Show a back arrow in the header with onBack. The X stays at the top right.',
+    ],
+  },
+  {
+    heading: 'Panel scenarios',
+    intro:
+      'Panels are either push panels (no backdrop, content shifts left) or overlay panels (backdrop, covers the global header, no push).',
+    table: {
+      columns: ['Panel', 'Type', 'Trigger', 'Width', 'Behavior'],
+      rows: [
+        [
+          'Query editor',
+          'Push',
+          'Global header search bar',
+          '520px',
+          'Pushes content left, no backdrop. Drag handle to resize. Closes on navigation.',
+        ],
+        [
+          'Assistant',
+          'Push',
+          'Global header icon',
+          '400px',
+          'Pushes content left, no backdrop. Drag handle and width presets.',
+        ],
+        [
+          'Content onboarding assistant',
+          'Push',
+          'Upload action when unstructured data is detected',
+          '400px',
+          'Pushes content left, no backdrop. If the user selects Export data, a table view appears to the left of the panel.',
+        ],
+        [
+          'Expression assistant',
+          'Push',
+          'Expression field action',
+          '400px',
+          'Pushes content left, no backdrop. Drag handle and width presets.',
+        ],
+        [
+          'Enrich assistant',
+          'Push',
+          'Enrich action',
+          '400px',
+          'Pushes content left, no backdrop. Drag handle and width presets.',
+        ],
+        [
+          'Create signal',
+          'Overlay',
+          'Page header CTA',
+          '520px',
+          'Covers the global header, backdrop. Assistant and form inside the panel. On save, the signal appears in the table and the panel closes.',
+        ],
+        [
+          'Create project',
+          'Overlay',
+          'Page header CTA',
+          '520px',
+          'Covers the global header, backdrop. On save: "[Project name] created. Open it now?" Confirm navigates to the project page. Dismiss stays on the current page.',
+        ],
+        [
+          'Create project from signal',
+          'Overlay',
+          'Table row CTA',
+          '520px',
+          'Covers the global header, backdrop. On save: "[Project name] created. Open it now?" Confirm navigates. Dismiss stays. The signal becomes read-only once the project is linked.',
+        ],
+        [
+          'Query assistant',
+          'Nested in an overlay',
+          'Inside the signal creation panel',
+          '520px (inherited)',
+          'Nested inside the signal creation panel and inherits 520px. Back arrow in the header to return. On Apply, closes back to the signal panel.',
+        ],
+      ],
+    },
+  },
+  {
+    heading: 'Related',
+    rules: [
+      'Chat Panel: the assistant content placed inside the right panel.',
+      'Dialog: short decisions that block the page.',
+    ],
+  },
+];
+
 const KNOWN_ISSUES = 'Known issues';
 
 export const PAGE_HEADER_ACCESSIBILITY: GuidelineSection[] = [
@@ -141,6 +320,31 @@ export const DIALOG_ACCESSIBILITY: GuidelineSection[] = [
     heading: KNOWN_ISSUES,
     rules: [
       'ThemedDialog labels its close icon button "close" in lowercase. The panels use "Close detail panel" and "Close chat panel".',
+    ],
+  },
+];
+
+export const RIGHT_PANEL_ACCESSIBILITY: GuidelineSection[] = [
+  {
+    heading: 'Current behavior',
+    rules: [
+      'The panel is a "complementary" landmark labelled by its aria-label.',
+      'Focus moves to the panel when it opens.',
+      'Esc closes the panel, or opens the discard dialog when there are unsaved changes.',
+      'The resize handle is a keyboard separator that exposes its value and responds to Arrow, Home and End keys.',
+      'Overlay mode hides the backdrop from assistive technology and locks page scroll.',
+      'The detail panel title is a heading and its close button is named "Close detail panel". The back arrow, when onBack is set, is named "Back" and sits before the title.',
+      'Actions are real buttons in DOM order: Cancel, then the primary action. They sit in the footer. A disabled primary action is removed from the tab order, so tell people which fields are required.',
+    ],
+  },
+  {
+    heading: KNOWN_ISSUES,
+    rules: [
+      'Overlay mode does not trap focus and is not announced as a dialog, so Tab can reach the page behind it.',
+      'Focus is not returned to the control that opened the panel when it closes.',
+      'Esc is handled on the whole document, so it also closes a push panel while focus is in the page content.',
+      'The detail panel title is an h6, which can skip heading levels on pages that use an h1.',
+      'The Cancel-always rule is a convention. The actions slot accepts any content.',
     ],
   },
 ];

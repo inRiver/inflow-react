@@ -1,3 +1,4 @@
+import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 import { Box, IconButton, Typography } from '@mui/material';
 import { forwardRef, type ReactNode } from 'react';
@@ -10,6 +11,8 @@ export interface ThemedDetailPanelSectionProps {
 
 export interface ThemedDetailPanelProps {
   title: ReactNode;
+  /** Shows a back arrow before the title, for a secondary view that replaces the original in place. */
+  onBack?: () => void;
   onClose?: () => void;
   children?: ReactNode;
   actions?: ReactNode;
@@ -17,7 +20,7 @@ export interface ThemedDetailPanelProps {
 }
 
 export const ThemedDetailPanel = forwardRef<HTMLDivElement, ThemedDetailPanelProps>(
-  function ThemedDetailPanel({ title, onClose, children, actions, width = '100%' }, ref) {
+  function ThemedDetailPanel({ title, onBack, onClose, children, actions, width = '100%' }, ref) {
     return (
       <Box
         ref={ref}
@@ -38,9 +41,21 @@ export const ThemedDetailPanel = forwardRef<HTMLDivElement, ThemedDetailPanelPro
             flexShrink: 0,
           })}
         >
-          <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: '28px', color: 'primary.main' }}>
-            {title}
-          </Typography>
+          <Box sx={(theme) => ({ display: 'flex', alignItems: 'center', gap: theme.spacing(1), minWidth: 0 })}>
+            {onBack && (
+              <IconButton
+                aria-label="Back"
+                size="small"
+                onClick={onBack}
+                sx={{ color: 'text.secondary', borderRadius: 1 }}
+              >
+                <ArrowBackOutlinedIcon sx={{ fontSize: 24 }} />
+              </IconButton>
+            )}
+            <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: '28px', color: 'primary.main' }}>
+              {title}
+            </Typography>
+          </Box>
           {onClose && (
             <IconButton
               aria-label="Close detail panel"
