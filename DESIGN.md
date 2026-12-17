@@ -112,7 +112,7 @@ All spacing is derived from the existing 4px Inflow scale and MUI `theme.spacing
 - **Dialog**: actions are right-aligned in the footer. Cancel is always present, outlined, and to the left of the primary.
 - **Panels** (`ThemedRightPanel` with `ThemedDetailPanel` or `ThemedChatPanel`): the close X sits at the top right in line with the title, and actions sit at the bottom right in a pinned footer. Cancel is always required.
 - **Primary state**: the primary is disabled while mandatory fields are empty and enabled once they are filled.
-- **Labels**: button labels follow the Capitalization page (Title Case). Dialog and panel titles use sentence case.
+- **Labels**: button labels follow the Capitalization page (Title Case). Panel titles use Title Case. Dialog titles use sentence case.
 - **Usage**: one filled primary per surface. Buttons act on the current page; links navigate.
 
 ### ThemedAppNav

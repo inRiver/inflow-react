@@ -11,6 +11,7 @@ All notable changes to `@inriver/inflow-react` are documented here. This project
 - Showcase-only: `DESIGN.md` documents action placement for the page header, page body, dialog and panels.
 
 ### Changed
+- Showcase-only: the Capitalization page has a "Panel Titles" row (Title Case, for example "Edit Product"), next to Modals (sentence case).
 - Showcase-only: the default Actions guideline no longer says "sentence-case labels", which contradicted the Capitalization page (buttons use Title Case). The Page Header demo labels follow it ("Save Changes"), and the Dialog demo title is sentence case ("Dialog title").
 - Showcase-only: the Page Header demo's breadcrumb example shows a page icon in the circle instead of a back arrow.
 

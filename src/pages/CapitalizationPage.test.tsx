@@ -9,11 +9,15 @@ describe('CapitalizationPage', () => {
 
     expect(screen.getByRole('heading', { name: 'Capitalization' })).toBeInTheDocument();
     const table = screen.getByRole('table', { name: 'Capitalization rules by UI element' });
-    expect(within(table).getAllByRole('row')).toHaveLength(13);
+    expect(within(table).getAllByRole('row')).toHaveLength(14);
 
     const buttons = within(table).getByRole('row', { name: /^Buttons/ });
     expect(buttons).toHaveTextContent('Title Case');
     expect(buttons).toHaveTextContent('Add User');
+
+    const panels = within(table).getByRole('row', { name: /^Panel Titles/ });
+    expect(panels).toHaveTextContent('Title Case');
+    expect(panels).toHaveTextContent('Edit Product');
 
     const modals = within(table).getByRole('row', { name: /^Modals/ });
     expect(modals).toHaveTextContent('Sentence case');

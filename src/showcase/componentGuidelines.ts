@@ -7,7 +7,7 @@ import type { GuidelineSection } from './GuidelineSections';
  */
 
 const CAPITALIZATION_RULE =
-  'Button labels follow the Capitalization page (Title Case, for example "Save Changes"). Dialog and panel titles use sentence case.';
+  'Button labels follow the Capitalization page (Title Case, for example "Save Changes"). Panel titles use Title Case ("Edit Product"). Dialog titles use sentence case ("Delete items?").';
 
 /** Action rules repeated on every surface that hosts actions. */
 const SHARED_ACTION_RULES = [
