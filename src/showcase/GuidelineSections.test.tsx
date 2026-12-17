@@ -20,4 +20,17 @@ describe('GuidelineSections', () => {
     const table = screen.getByRole('table', { name: 'Widths' });
     expect(within(table).getByRole('cell', { name: '400px' })).toBeInTheDocument();
   });
+
+  it('renders reference links that open in a new tab', () => {
+    renderWithInflow(
+      <GuidelineSections
+        sections={[{ heading: 'Industry references', links: [{ label: 'Carbon: Button', href: 'https://carbondesignsystem.com/components/button/usage/' }] }]}
+      />,
+    );
+
+    const link = screen.getByRole('link', { name: 'Carbon: Button' });
+    expect(link).toHaveAttribute('href', 'https://carbondesignsystem.com/components/button/usage/');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', expect.stringContaining('noreferrer'));
+  });
 });

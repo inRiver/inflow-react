@@ -5,6 +5,9 @@ All notable changes to `@inriver/inflow-react` are documented here. This project
 ## [Unreleased]
 
 ### Added
+- Showcase-only: headed Guidelines and Accessibility sections for Button, Tooltip, Alert, Toast, Snackbar, Tabs, Switch, Checkbox, Radio, Select and Autocomplete. Every page uses the same layout (When to use, When not to use, Variants, Where actions go, Behavior, Content, Choosing between, Do and don't, Related, Industry references), and a test enforces the order. Each Accessibility section lists current behavior and known issues taken from the code.
+- Showcase-only: an "Industry references" section with links to the design systems each page was checked against (Carbon, Atlassian, Primer, GOV.UK and the W3C ARIA Authoring Practices), and a note where Inflow differs on purpose, such as Title Case button labels and the non-modal right panel. Page Header, Dialog and Right Panel have references too.
+- Showcase-only: `GuidelineSections` can render reference links (`links`).
 - Added `position="bottom"` to `ThemedRightPanel`: a panel that comes up from the bottom edge over the page for content that is too wide for the right panel. It has no backdrop, no push mode, no scroll lock and no drop shadow, starts at 360px and is dragged between 200px and 90% of the viewport height from a pill with a dotted grip on its top edge (Up, Down, Home and End keys on the separator). `mode` and `width` do not apply to it (library-facing).
 - Added a `contained` prop to `ThemedRightPanel`: positions the panel inside its nearest positioned ancestor instead of the viewport, for mock pages and embedded surfaces. A contained panel does not take focus on open, ignores the one-panel-at-a-time rule and closes on Esc only while focus is inside it (library-facing).
 - Added `compact` and `subtitle` props to `ThemedDetailPanel`: a smaller title with a caption, actions in the header before the close X, no footer and edge-to-edge content, for the bottom panel (library-facing).
@@ -19,6 +22,7 @@ All notable changes to `@inriver/inflow-react` are documented here. This project
 - Showcase-only: `DESIGN.md` documents action placement for the page header, page body, dialog and panels.
 
 ### Changed
+- Showcase-only: the Dialog guideline for opening a dialog from a dialog now says to avoid it, because Atlassian forbids it and Primer allows two at most.
 - Showcase-only: the Capitalization page has a "Panel Titles" row (Title Case, for example "Edit Product"), next to Modals (sentence case).
 - Showcase-only: the Detail Panel and Right Panel Pattern pages are part of the Right Panel page. `#/components/detailpanel` and `#/components/rightpanelpattern` redirect to `#/components/rightpanel`, the Patterns category lists only Table Page and Detail Page, and the push, overlay and chat layouts recipe moved to the bottom of the Right Panel page.
 - Showcase-only: right panel and detail panel demos use small text fields, a Cancel and a primary in the footer (disabled until mandatory fields are filled) and Title Case button labels.

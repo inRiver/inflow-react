@@ -1,10 +1,17 @@
-import type { GuidelineSection } from './GuidelineSections';
+import type { GuidelineLink, GuidelineSection } from './GuidelineSections';
+
+export * from './componentGuidelines.batch1';
 
 /*
  * Guideline content for the component pages. Every component uses the same headings, in this order,
  * where they apply: When to use, When not to use, Where actions go (surfaces that host actions),
  * Content, Related. Component-specific reference tables follow.
  */
+
+const link = (label: string, href: string): GuidelineLink => ({ label, href });
+
+const NOT_READ =
+  'Material Design 3, Adobe Spectrum and Shopify Polaris could not be read, so these rules are checked against the systems below.';
 
 const CAPITALIZATION_RULE =
   'Button labels follow the Capitalization page (Title Case, for example "Save Changes"). Panel titles use Title Case ("Edit Product"). Dialog titles use sentence case ("Delete items?").';
@@ -63,6 +70,19 @@ export const PAGE_HEADER_GUIDELINES: GuidelineSection[] = [
       'Dialog and panels: place their own actions in the dialog footer, the right panel footer or the bottom panel header, not in the page header.',
     ],
   },
+  {
+    heading: 'Industry references',
+    intro: `${NOT_READ} Atlassian ends the trail with the current page as a link, while GOV.UK and Carbon leave it out. Inflow leaves it out and shows it as the title. GOV.UK says never to use a back link together with breadcrumbs. No system sets the order of page header actions, so the primary-rightmost order and the single h1 are Inflow rules.`,
+    links: [
+      link('GOV.UK: Breadcrumbs', 'https://design-system.service.gov.uk/components/breadcrumbs/'),
+      link('GOV.UK: Back link', 'https://design-system.service.gov.uk/components/back-link/'),
+      link('Carbon: Breadcrumb usage', 'https://carbondesignsystem.com/components/breadcrumb/usage/'),
+      link('Atlassian: Breadcrumbs usage', 'https://atlassian.design/components/breadcrumbs/usage'),
+      link('Atlassian: Page header usage', 'https://atlassian.design/components/page-header/usage'),
+      link('Primer: Page header guidelines', 'https://primer.style/components/page-header/guidelines'),
+      link('WAI-ARIA Authoring Practices: Breadcrumb', 'https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/'),
+    ],
+  },
 ];
 
 export const DIALOG_GUIDELINES: GuidelineSection[] = [
@@ -79,7 +99,7 @@ export const DIALOG_GUIDELINES: GuidelineSection[] = [
       'For non-critical messages. Use a Toast or Snackbar, or an inline Alert.',
       'For longer forms or detail that benefit from keeping the page visible. Use a right panel.',
       'For tasks that need a whole page of their own.',
-      'To open another dialog from a dialog.',
+      'To open another dialog from a dialog. Avoid it. Atlassian forbids it and Primer allows two at most when focus is managed.',
     ],
   },
   {
@@ -104,6 +124,16 @@ export const DIALOG_GUIDELINES: GuidelineSection[] = [
       'Right panel: longer tasks that keep the page in view.',
       'Toast and Snackbar: low-priority confirmation that does not block.',
       'Alert: a persistent message inside the page.',
+    ],
+  },
+  {
+    heading: 'Industry references',
+    intro: `${NOT_READ} Carbon, Atlassian and Primer write titles and buttons in sentence case. Inflow uses Title Case for buttons and sentence case for dialog titles. Primer says a backdrop click should not close a dialog with unsaved form changes.`,
+    links: [
+      link('Carbon: Modal usage', 'https://carbondesignsystem.com/components/modal/usage/'),
+      link('Atlassian: Modal dialog usage', 'https://atlassian.design/components/modal-dialog/usage'),
+      link('Primer: Dialog guidelines', 'https://primer.style/components/dialog/guidelines'),
+      link('WAI-ARIA Authoring Practices: Dialog (modal)', 'https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/'),
     ],
   },
 ];
@@ -316,6 +346,15 @@ export const RIGHT_PANEL_GUIDELINES: GuidelineSection[] = [
     rules: [
       'Chat Panel: the assistant content placed inside the right panel.',
       'Dialog: short decisions that block the page.',
+    ],
+  },
+  {
+    heading: 'Industry references',
+    intro: `${NOT_READ} Primer and Atlassian treat side sheets and drawers as modal, and Primer advises against using them for create or edit forms. Inflow's right panel is non-modal in push mode and is used for forms, following the Right Panel Specs. No source read covers a bottom panel that is dragged to resize, so treat it as an Inflow pattern. Primer requires a close button in the header.`,
+    links: [
+      link('Primer: Dialog guidelines (side sheets)', 'https://primer.style/components/dialog/guidelines'),
+      link('Atlassian: Drawer usage', 'https://atlassian.design/components/drawer/usage'),
+      link('WAI-ARIA Authoring Practices: Dialog (modal)', 'https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/'),
     ],
   },
 ];
