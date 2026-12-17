@@ -1,4 +1,5 @@
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
+import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
 import ArrowDropDownOutlinedIcon from '@mui/icons-material/ArrowDropDownOutlined';
 import CheckOutlinedIcon from '@mui/icons-material/CheckOutlined';
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
@@ -73,6 +74,8 @@ export interface ThemedChatPanelProps {
   dropdownOptions?: string[];
   onSelectOption?: (name: string) => void;
   messages?: ThemedChatMessageDef[];
+  /** Shows a back arrow at the start of the header, for an assistant nested in another panel. */
+  onBack?: () => void;
   onClose?: () => void;
   onExpand?: () => void;
   onMore?: () => void;
@@ -126,6 +129,7 @@ export interface ThemedChatPanelProps {
   expandAriaLabel?: string;
   moreAriaLabel?: string;
   closeAriaLabel?: string;
+  backAriaLabel?: string;
   sendAriaLabel?: string;
   stopAriaLabel?: string;
   credits?: { used: number; total: number };
@@ -167,6 +171,7 @@ const DEFAULT_STRINGS = {
   expandAriaLabel: 'Expand chat panel',
   moreAriaLabel: 'More chat options',
   closeAriaLabel: 'Close chat panel',
+  backAriaLabel: 'Back',
   sendAriaLabel: 'Send message',
   stopAriaLabel: 'Stop generating',
   attachAriaLabel: 'Attach files',
@@ -258,6 +263,7 @@ export const ThemedChatPanel = forwardRef<HTMLDivElement, ThemedChatPanelProps>(
       dropdownOptions = DEFAULT_OPTIONS,
       onSelectOption,
       messages = [],
+      onBack,
       onClose,
       onExpand,
       onMore,
@@ -295,6 +301,7 @@ export const ThemedChatPanel = forwardRef<HTMLDivElement, ThemedChatPanelProps>(
       expandAriaLabel = DEFAULT_STRINGS.expandAriaLabel,
       moreAriaLabel = DEFAULT_STRINGS.moreAriaLabel,
       closeAriaLabel = DEFAULT_STRINGS.closeAriaLabel,
+      backAriaLabel = DEFAULT_STRINGS.backAriaLabel,
       sendAriaLabel = DEFAULT_STRINGS.sendAriaLabel,
       stopAriaLabel = DEFAULT_STRINGS.stopAriaLabel,
       credits,
@@ -423,6 +430,12 @@ export const ThemedChatPanel = forwardRef<HTMLDivElement, ThemedChatPanelProps>(
             flexShrink: 0,
           }}
         >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, minWidth: 0 }}>
+          {onBack && (
+            <IconButton aria-label={backAriaLabel} size="small" onClick={onBack} sx={iconButtonSx}>
+              <ArrowBackOutlinedIcon sx={{ fontSize: 22 }} />
+            </IconButton>
+          )}
           <Box sx={{ position: 'relative', minWidth: 0 }}>
           <Button
             id={assistantTriggerId}
@@ -456,6 +469,7 @@ export const ThemedChatPanel = forwardRef<HTMLDivElement, ThemedChatPanelProps>(
           >
             {selected}
           </Button>
+          </Box>
           </Box>
 
           <Menu

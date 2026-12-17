@@ -27,6 +27,8 @@ import {
 import { CodeBlock } from '../CodeBlock';
 import { DemoFrame } from '../DemoFrame';
 import { PropsPlayground, type PropSchema } from '../PropsPlayground';
+import { DetailPanelDemo } from './DetailPanelDemo';
+import { RightPanelLayouts } from './RightPanelLayouts';
 
 const SAMPLE_MESSAGES: ThemedChatMessageDef[] = [
   {
@@ -98,7 +100,7 @@ function ConditionRow({ onDelete, infoIcon = false, size = 'small' }: { onDelete
 const widths: ThemedRightPanelWidth[] = ['narrow', 'medium', 'wide'];
 const variants: ThemedRightPanelVariant[] = ['assistant', 'editor', 'modal'];
 
-type RightPanelScenario = 'assistant' | 'query-editor' | 'default' | 'custom';
+type RightPanelScenario = 'assistant' | 'query-editor' | 'create-signal' | 'default' | 'custom';
 
 const scenarioOptions: Array<{
   id: Exclude<RightPanelScenario, 'custom'>;
@@ -110,6 +112,7 @@ const scenarioOptions: Array<{
 }> = [
   { id: 'assistant',    label: 'Assistant',    mode: 'push',    variant: 'assistant', width: 'medium', resizable: true },
   { id: 'query-editor', label: 'Query editor', mode: 'push',    variant: 'editor',    width: 'wide',   resizable: true },
+  { id: 'create-signal', label: 'Create signal', mode: 'overlay', variant: 'modal',    width: 'wide',   resizable: false },
   { id: 'default',      label: 'Default',      mode: 'overlay', variant: 'modal',     width: 'wide',   resizable: false },
 ];
 
@@ -139,6 +142,10 @@ export function RightPanelDemo() {
   const [defAndOr, setDefAndOr] = useState<'and' | 'or'>('and');
   const [defSectionEnabled, setDefSectionEnabled] = useState(true);
 
+  // Create signal state: the assistant opens as a secondary view inside the creation panel
+  const [signalView, setSignalView] = useState<'form' | 'assistant'>('form');
+  const [signalName, setSignalName] = useState('');
+
   const selectedScenario = scenarioOptions.find((o) => o.id === scenario);
   const scenarioLabel = selectedScenario?.label ?? 'Custom';
 
@@ -150,6 +157,7 @@ export function RightPanelDemo() {
     setWidth(config.width);
     setResizable(config.resizable);
     setHasUnsavedChanges(false);
+    setSignalView('form');
   };
 
   return (
@@ -279,10 +287,10 @@ export function RightPanelDemo() {
                   <Autocomplete
                     options={['Products', 'Assets', 'Categories']}
                     fullWidth
-                    size="medium"
-                    renderInput={(params) => <TextField {...params} label="Entity type" size="medium" />}
+                    size="small"
+                    renderInput={(params) => <TextField {...params} label="Entity type" size="small" />}
                   />
-                  <ConditionRow infoIcon size="medium" />
+                  <ConditionRow infoIcon />
                   <ToggleButtonGroup
                     exclusive
                     size="small"
@@ -292,7 +300,7 @@ export function RightPanelDemo() {
                     <ToggleButton value="and" sx={selectedToggleSx}>And</ToggleButton>
                     <ToggleButton value="or"  sx={selectedToggleSx}>Or</ToggleButton>
                   </ToggleButtonGroup>
-                  <ConditionRow onDelete={() => {}} size="medium" />
+                  <ConditionRow onDelete={() => {}} />
                   <Stack direction="row" spacing={2}>
                     <Button variant="text" size="small" sx={{ color: 'primary.main', p: 0, minWidth: 0, fontSize: '0.875rem' }}>+ Add condition</Button>
                     <Button variant="text" size="small" sx={{ color: 'primary.main', p: 0, minWidth: 0, fontSize: '0.875rem' }}>+ Add completeness condition</Button>
@@ -313,16 +321,16 @@ export function RightPanelDemo() {
                   <Stack direction="row" spacing={1}>
                     <Autocomplete
                       options={['Alert A', 'Alert B']}
-                      size="medium"
+                      size="small"
                       sx={{ flex: 1 }}
-                      renderInput={(params) => <TextField {...params} label="Alert name" size="medium" />}
+                      renderInput={(params) => <TextField {...params} label="Alert name" size="small" />}
                     />
                     <Autocomplete
                       options={['Email', 'SMS', 'In-app']}
                       defaultValue="Email"
-                      size="medium"
+                      size="small"
                       sx={{ flex: 1 }}
-                      renderInput={(params) => <TextField {...params} label="Notify by" size="medium" />}
+                      renderInput={(params) => <TextField {...params} label="Notify by" size="small" />}
                     />
                   </Stack>
                   <Stack direction="row" spacing={1}>
@@ -330,12 +338,67 @@ export function RightPanelDemo() {
                       <Autocomplete
                         key={i}
                         options={['Draft', 'Active', 'Archived']}
-                        size="medium"
+                        size="small"
                         sx={{ flex: 1 }}
-                        renderInput={(params) => <TextField {...params} label={label} size="medium" />}
+                        renderInput={(params) => <TextField {...params} label={label} size="small" />}
                       />
                     ))}
                   </Stack>
+                </ThemedDetailPanelSection>
+              </ThemedDetailPanel>
+            );
+          }
+
+          /* ── Create signal (overlay, nested assistant) ──────── */
+          if (scenario === 'create-signal') {
+            if (signalView === 'assistant') {
+              return (
+                <ThemedChatPanel
+                  title="Query Assistant"
+                  messages={SAMPLE_MESSAGES}
+                  showInputHint={false}
+                  onBack={() => setSignalView('form')}
+                  onClose={requestClose}
+                />
+              );
+            }
+
+            return (
+              <ThemedDetailPanel
+                title="Create signal"
+                onClose={requestClose}
+                actions={
+                  <>
+                    <Button variant="outlined" onClick={requestClose}>Cancel</Button>
+                    <Button
+                      variant="contained"
+                      disabled={signalName.trim() === ''}
+                      onClick={() => {
+                        setSignalName('');
+                        setOpen(false);
+                      }}
+                    >
+                      Save Signal
+                    </Button>
+                  </>
+                }
+              >
+                <ThemedDetailPanelSection title="Signal">
+                  <TextField
+                    label="Signal name"
+                    required
+                    size="small"
+                    value={signalName}
+                    onChange={(event) => {
+                      setSignalName(event.target.value);
+                      setHasUnsavedChanges(event.target.value !== '');
+                    }}
+                    fullWidth
+                  />
+                  <ConditionRow infoIcon />
+                  <Box>
+                    <Button variant="outlined" onClick={() => setSignalView('assistant')}>Open Query Assistant</Button>
+                  </Box>
                 </ThemedDetailPanelSection>
               </ThemedDetailPanel>
             );
@@ -349,8 +412,8 @@ export function RightPanelDemo() {
                 onClose={requestClose}
                 actions={
                   <>
-                    <Button variant="outlined" onClick={requestClose}>Button</Button>
-                    <Button variant="contained" onClick={() => setOpen(false)}>Button</Button>
+                    <Button variant="outlined" onClick={requestClose}>Cancel</Button>
+                    <Button variant="contained" onClick={() => setOpen(false)}>Save</Button>
                   </>
                 }
               >
@@ -358,10 +421,10 @@ export function RightPanelDemo() {
                   <Autocomplete
                     options={['Option A', 'Option B', 'Option C']}
                     fullWidth
-                    size="medium"
-                    renderInput={(params) => <TextField {...params} label="Label" size="medium" />}
+                    size="small"
+                    renderInput={(params) => <TextField {...params} label="Label" size="small" />}
                   />
-                  <ConditionRow infoIcon size="medium" />
+                  <ConditionRow infoIcon />
                   <ToggleButtonGroup
                     exclusive
                     size="small"
@@ -371,7 +434,7 @@ export function RightPanelDemo() {
                     <ToggleButton value="and" sx={selectedToggleSx}>And</ToggleButton>
                     <ToggleButton value="or"  sx={selectedToggleSx}>Or</ToggleButton>
                   </ToggleButtonGroup>
-                  <ConditionRow onDelete={() => {}} size="medium" />
+                  <ConditionRow onDelete={() => {}} />
                   <Stack direction="row" spacing={2}>
                     <Button variant="text" size="small" sx={{ color: 'primary.main', p: 0, minWidth: 0, fontSize: '0.875rem' }}>+ Label</Button>
                     <Button variant="text" size="small" sx={{ color: 'primary.main', p: 0, minWidth: 0, fontSize: '0.875rem' }}>+ Label</Button>
@@ -392,12 +455,14 @@ export function RightPanelDemo() {
                   <Autocomplete
                     options={['Option A', 'Option B']}
                     fullWidth
-                    renderInput={(params) => <TextField {...params} label="Label" size="medium" />}
+                    size="small"
+                    renderInput={(params) => <TextField {...params} label="Label" size="small" />}
                   />
                   <Autocomplete
                     options={['Option A', 'Option B']}
                     fullWidth
-                    renderInput={(params) => <TextField {...params} label="Label" size="medium" />}
+                    size="small"
+                    renderInput={(params) => <TextField {...params} label="Label" size="small" />}
                   />
                 </ThemedDetailPanelSection>
               </ThemedDetailPanel>
@@ -409,7 +474,12 @@ export function RightPanelDemo() {
             <ThemedDetailPanel
               title="Custom panel"
               onClose={requestClose}
-              actions={<Button variant="outlined" onClick={requestClose}>Close</Button>}
+              actions={
+                <>
+                  <Button variant="outlined" onClick={requestClose}>Cancel</Button>
+                  <Button variant="contained" onClick={() => setOpen(false)}>Save Changes</Button>
+                </>
+              }
             >
               <ThemedDetailPanelSection title="Identification">
                 {['Name', 'Description', 'External ID'].map((item) => (
@@ -429,6 +499,11 @@ export function RightPanelDemo() {
           );
         }}
       </ThemedRightPanel>
+
+      <Typography variant="h6" component="h3" sx={{ mt: 2 }}>Detail panel type</Typography>
+      <DetailPanelDemo />
+
+      <RightPanelLayouts />
     </>
   );
 }

@@ -22,6 +22,19 @@ function renderChatPanel(props: Partial<React.ComponentProps<typeof ThemedChatPa
 }
 
 describe('ThemedChatPanel', () => {
+  it('shows a back arrow in the header only when onBack is provided', async () => {
+    const onBack = vi.fn();
+    const { unmount } = renderChatPanel({ onBack });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Back' }));
+    expect(onBack).toHaveBeenCalledOnce();
+
+    unmount();
+    renderChatPanel();
+    await screen.findByTestId('themed-chat-panel');
+    expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();
+  });
+
   it('renders as children inside ThemedRightPanel', async () => {
     renderChatPanel();
 

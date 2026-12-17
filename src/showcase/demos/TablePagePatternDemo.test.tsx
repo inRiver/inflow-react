@@ -26,12 +26,11 @@ describe('TablePagePatternDemo', () => {
   });
 
   it('registers labeled pattern demos under the visible Patterns category', () => {
-    const ids = ['tablepagepattern', 'detailpagepattern', 'rightpanelpattern'];
+    const ids = ['tablepagepattern', 'detailpagepattern'];
     expect(COMPONENT_CATEGORIES.patterns.components).toEqual(ids);
     expect(COMPONENT_CATEGORIES.patterns.hidden).toBeUndefined();
     ids.forEach((id) => expect(demoRegistry[id]?.component).toBeDefined());
     expect(getComponentLabel(ids[0])).toBe('Table Page Pattern');
     expect(getComponentLabel(ids[1])).toBe('Detail Page Pattern');
-    expect(getComponentLabel(ids[2])).toBe('Right Panel Pattern');
   });
 });

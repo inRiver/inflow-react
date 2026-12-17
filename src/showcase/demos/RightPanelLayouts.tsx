@@ -2,10 +2,10 @@ import { Box, Typography, useTheme } from '@mui/material';
 import { InflowProvider } from '../../providers';
 import { CodeBlock } from '../CodeBlock';
 import { DemoFrame } from '../DemoFrame';
-import { PanelLayouts } from './RightPanelPatternDemo.codeExamples';
-import recipeSource from './RightPanelPatternDemo.codeExamples.tsx?raw';
+import { PanelLayouts } from './RightPanelLayouts.codeExamples';
+import recipeSource from './RightPanelLayouts.codeExamples.tsx?raw';
 
-export function RightPanelPatternDemo() {
+export function RightPanelLayouts() {
   const mode = useTheme().palette.mode;
   return (
     <>
