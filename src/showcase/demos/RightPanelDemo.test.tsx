@@ -18,7 +18,7 @@ describe('RightPanelDemo', () => {
     const panel = await screen.findByRole('complementary', { name: 'Right panel example' });
     expect(panel).toHaveStyle({ width: '520px' });
     expect(screen.getByTestId('right-panel-backdrop')).toBeInTheDocument();
-    expect(screen.queryByTestId('right-panel-resize-handle')).not.toBeInTheDocument();
+    expect(within(panel).queryByTestId('right-panel-resize-handle')).not.toBeInTheDocument();
   });
 
   it('demonstrates the query editor navigation-close behavior', async () => {

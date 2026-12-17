@@ -27,6 +27,7 @@ import {
 import { CodeBlock } from '../CodeBlock';
 import { DemoFrame } from '../DemoFrame';
 import { PropsPlayground, type PropSchema } from '../PropsPlayground';
+import { BottomPanelDemo } from './BottomPanelDemo';
 import { DetailPanelDemo } from './DetailPanelDemo';
 import { RightPanelLayouts } from './RightPanelLayouts';
 
@@ -502,6 +503,9 @@ export function RightPanelDemo() {
 
       <Typography variant="h6" component="h3" sx={{ mt: 2 }}>Detail panel type</Typography>
       <DetailPanelDemo />
+
+      <Typography variant="h6" component="h3" sx={{ mt: 2 }}>Bottom panel type</Typography>
+      <BottomPanelDemo />
 
       <RightPanelLayouts />
     </>

@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithInflow } from '../../test/renderWithInflow';
@@ -256,5 +256,84 @@ describe('ThemedRightPanel', () => {
   it('renders children through its composition slot', async () => {
     renderPanel();
     expect(await screen.findByText('Composed panel content')).toBeInTheDocument();
+  });
+
+  describe('position="bottom"', () => {
+    it('sits over the page from the bottom edge with no backdrop and no scroll lock', async () => {
+      renderPanel({ position: 'bottom', mode: 'push' });
+
+      const panel = await screen.findByRole('complementary', { name: 'Product details' });
+      expect(panel).toHaveStyle({ bottom: '0px', left: '0px', right: '0px', height: '360px' });
+      expect(screen.queryByTestId('right-panel-backdrop')).not.toBeInTheDocument();
+      expect(document.body.style.overflow).not.toBe('hidden');
+    });
+
+    it('stays inside its container when contained', async () => {
+      renderPanel({ position: 'bottom', contained: true });
+
+      const panel = await screen.findByRole('complementary');
+      expect(panel).toHaveStyle({ position: 'absolute' });
+      expect(screen.queryByTestId('right-panel-backdrop')).not.toBeInTheDocument();
+      expect(document.body.style.overflow).not.toBe('hidden');
+    });
+
+    it('does not take focus or replace another open panel when contained', async () => {
+      renderWithInflow(
+        <>
+          <ThemedRightPanel open onClose={onClose} aria-label="Docked panel">Docked content</ThemedRightPanel>
+          <ThemedRightPanel open position="bottom" contained onClose={onClose} aria-label="Embedded panel">
+            Embedded content
+          </ThemedRightPanel>
+        </>,
+      );
+
+      const embedded = await screen.findByRole('complementary', { name: 'Embedded panel' });
+      expect(await screen.findByRole('complementary', { name: 'Docked panel' })).toBeInTheDocument();
+      expect(embedded).not.toHaveFocus();
+      expect(onClose).not.toHaveBeenCalled();
+
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(onClose).toHaveBeenCalledOnce();
+    });
+
+    it('is resized by dragging the top edge up', async () => {
+      renderPanel({ position: 'bottom' });
+      const panel = await screen.findByRole('complementary');
+      const handle = screen.getByTestId('right-panel-resize-handle');
+
+      fireEvent.pointerDown(handle, { clientY: 600, pointerId: 1 });
+      fireEvent.pointerMove(document, { clientY: 500, pointerId: 1 });
+      fireEvent.pointerUp(document, { pointerId: 1 });
+
+      await waitFor(() => expect(panel).toHaveStyle({ height: '460px' }));
+      expect(handle).toHaveAttribute('aria-valuenow', '460');
+    });
+
+    it('exposes a keyboard-operable horizontal separator with bounded height', async () => {
+      renderPanel({ position: 'bottom' });
+      const panel = await screen.findByRole('complementary');
+      const handle = screen.getByRole('separator', { name: 'Resize panel' });
+      expect(handle).toHaveAttribute('aria-orientation', 'horizontal');
+      expect(handle).toHaveAttribute('aria-valuemin', '200');
+      expect(handle).toHaveAttribute('aria-valuenow', '360');
+      expect(within(handle).getByTestId('bottom-panel-grip')).toBeInTheDocument();
+
+      fireEvent.keyDown(handle, { key: 'ArrowUp' });
+      expect(panel).toHaveStyle({ height: '370px' });
+      fireEvent.keyDown(handle, { key: 'ArrowDown' });
+      expect(panel).toHaveStyle({ height: '360px' });
+      fireEvent.keyDown(handle, { key: 'Home' });
+      expect(panel).toHaveStyle({ height: '200px' });
+      fireEvent.keyDown(handle, { key: 'End' });
+      expect(handle).toHaveAttribute('aria-valuenow', String(Math.round(window.innerHeight * 0.9)));
+    });
+
+    it('closes on Escape like the right panel', async () => {
+      renderPanel({ position: 'bottom' });
+      await screen.findByRole('complementary');
+
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(onClose).toHaveBeenCalledOnce();
+    });
   });
 });
