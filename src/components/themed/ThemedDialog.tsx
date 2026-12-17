@@ -62,7 +62,7 @@ export const ThemedDialog = forwardRef<HTMLDivElement, ThemedDialogProps>(
           <DialogTitle
             sx={(theme: Theme) => ({
               backgroundColor: 'inflow.surfaceHighest',
-              padding: theme.spacing(3),
+              padding: theme.spacing(1.5, 3),
               fontSize: '1.5rem',
               fontWeight: 400,
               lineHeight: 1.334,
