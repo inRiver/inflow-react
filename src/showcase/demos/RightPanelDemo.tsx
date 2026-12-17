@@ -274,7 +274,7 @@ export function RightPanelDemo() {
           if (scenario === 'query-editor') {
             return (
               <ThemedDetailPanel
-                title="Query editor"
+                title="Query Editor"
                 onClose={requestClose}
                 actions={
                   <>
@@ -365,7 +365,7 @@ export function RightPanelDemo() {
 
             return (
               <ThemedDetailPanel
-                title="Create signal"
+                title="Create Signal"
                 onClose={requestClose}
                 actions={
                   <>
@@ -472,7 +472,7 @@ export function RightPanelDemo() {
           /* ── Custom (props playground) ──────────────────────── */
           return (
             <ThemedDetailPanel
-              title="Custom panel"
+              title="Custom Panel"
               onClose={requestClose}
               actions={
                 <>

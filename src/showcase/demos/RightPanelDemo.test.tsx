@@ -72,6 +72,6 @@ describe('RightPanelDemo', () => {
     expect(within(panel).getByTestId('themed-chat-panel')).toBeInTheDocument();
 
     fireEvent.click(within(panel).getByRole('button', { name: 'Back' }));
-    expect(within(panel).getByRole('heading', { name: 'Create signal' })).toBeInTheDocument();
+    expect(within(panel).getByRole('heading', { name: 'Create Signal' })).toBeInTheDocument();
   });
 });

@@ -7,7 +7,7 @@ describe('DetailPanelDemo', () => {
   it('renders the close button with the title and Cancel before the primary in the footer', () => {
     renderWithInflow(<DetailPanelDemo />);
 
-    expect(screen.getByRole('heading', { name: 'Edit product' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Edit Product' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Close detail panel' })).toBeInTheDocument();
 
     const cancel = screen.getByRole('button', { name: 'Cancel' });
@@ -32,10 +32,10 @@ describe('DetailPanelDemo', () => {
     renderWithInflow(<DetailPanelDemo />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Choose Catalog' }));
-    expect(screen.getByRole('heading', { name: 'Choose catalog' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Choose Catalog' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
-    expect(screen.getByRole('heading', { name: 'Edit product' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Edit Product' })).toBeInTheDocument();
   });
 
   it('removes the footer and close button from the playground toggles', () => {

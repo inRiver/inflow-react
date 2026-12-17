@@ -8,7 +8,7 @@ import { PropsPlayground, type PropSchema } from '../PropsPlayground';
 const codeExample = `import { ThemedDetailPanel, ThemedDetailPanelSection } from '@inriver/inflow-react';
 
 <ThemedDetailPanel
-  title="Edit product"
+  title="Edit Product"
   onClose={handleClose}
   actions={
     <>
@@ -23,7 +23,7 @@ const codeExample = `import { ThemedDetailPanel, ThemedDetailPanelSection } from
 </ThemedDetailPanel>
 
 // Secondary view: replaces the original in place, same width, back arrow in the header.
-<ThemedDetailPanel title="Choose catalog" onBack={showMainView} onClose={handleClose} actions={...} />`;
+<ThemedDetailPanel title="Choose Catalog" onBack={showMainView} onClose={handleClose} actions={...} />`;
 
 const detailPanelSchema: PropSchema[] = [
   { name: 'title', type: 'text' },
@@ -33,14 +33,14 @@ const detailPanelSchema: PropSchema[] = [
 
 export function DetailPanelDemo() {
   const [playgroundProps, setPlaygroundProps] = useState<Record<string, unknown>>({
-    title: 'Edit product',
+    title: 'Edit Product',
     showActions: true,
     showClose: true,
   });
   const [view, setView] = useState<'main' | 'secondary'>('main');
   const [name, setName] = useState('Canvas backpack');
   const [catalog, setCatalog] = useState('Spring collection');
-  const title = typeof playgroundProps.title === 'string' ? playgroundProps.title : 'Edit product';
+  const title = typeof playgroundProps.title === 'string' ? playgroundProps.title : 'Edit Product';
   const showActions = playgroundProps.showActions === true;
   const showClose = playgroundProps.showClose === true;
   const onClose = showClose ? () => undefined : undefined;
@@ -83,7 +83,7 @@ export function DetailPanelDemo() {
             </ThemedDetailPanel>
           ) : (
             <ThemedDetailPanel
-              title="Choose catalog"
+              title="Choose Catalog"
               onBack={() => setView('main')}
               onClose={onClose}
               actions={
