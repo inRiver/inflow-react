@@ -1,6 +1,5 @@
 import {
   Box,
-  Link,
   Stack,
   Table,
   TableBody,
@@ -16,19 +15,12 @@ export interface GuidelineTable {
   rows: string[][];
 }
 
-export interface GuidelineLink {
-  label: string;
-  href: string;
-}
-
 export interface GuidelineSection {
   /** Use the shared headings where they apply: When to use, When not to use, Content, Related. */
   heading: string;
   intro?: string;
   rules?: string[];
   table?: GuidelineTable;
-  /** External references, for example the design systems a rule set was checked against. */
-  links?: GuidelineLink[];
 }
 
 interface GuidelineSectionsProps {
@@ -55,19 +47,6 @@ export function GuidelineSections({ sections }: GuidelineSectionsProps) {
                 <Box component="li" key={rule} sx={{ mb: 1 }}>
                   <Typography variant="body2" color="inherit">
                     {rule}
-                  </Typography>
-                </Box>
-              ))}
-            </Box>
-          )}
-          {section.links && (
-            <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
-              {section.links.map((link) => (
-                <Box component="li" key={link.href} sx={{ mb: 0.5 }}>
-                  <Typography variant="body2">
-                    <Link href={link.href} target="_blank" rel="noreferrer" underline="always">
-                      {link.label}
-                    </Link>
                   </Typography>
                 </Box>
               ))}

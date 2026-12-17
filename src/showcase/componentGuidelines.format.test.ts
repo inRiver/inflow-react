@@ -16,7 +16,6 @@ const STANDARD_ORDER = [
   'Choosing between',
   "Do and don't",
   'Related',
-  'Industry references',
 ];
 const ACCESSIBILITY_ORDER = ['Current behavior', 'Known issues'];
 
@@ -40,12 +39,6 @@ describe.each(exportsEndingWith('_GUIDELINES'))('%s', (_name, sections) => {
   it('writes every rule as a sentence that ends with punctuation', () => {
     const rules = sections.flatMap((section) => section.rules ?? []);
     rules.forEach((rule) => expect(rule).toMatch(/[.?!)"]$/));
-  });
-
-  it('lists at least two https industry references', () => {
-    const references = sections.find((section) => section.heading === 'Industry references');
-    expect(references?.links?.length ?? 0).toBeGreaterThanOrEqual(2);
-    references?.links?.forEach((link) => expect(link.href).toMatch(/^https:\/\//));
   });
 
   it('writes Do and don\'t as a two-column table', () => {

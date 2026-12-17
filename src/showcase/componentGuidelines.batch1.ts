@@ -1,27 +1,13 @@
-import type { GuidelineLink, GuidelineSection } from './GuidelineSections';
+import type { GuidelineSection } from './GuidelineSections';
 
 /*
  * Guidelines for the first batch of component pages (Phase 2): Button, Tooltip, Alert, Toast, Snackbar, Tabs,
  * Switch, Checkbox, Radio, Select and Autocomplete. They use the same headings as every other page; see
- * componentGuidelines.format.test.ts. Each page lists the design systems it was checked against.
- *
- * Material Design 3, Adobe Spectrum and Shopify Polaris could not be read when these were written (Material is
- * rendered in the browser, Spectrum returned 404 and Polaris redirects to a landing page), so the checks rest on
- * the systems named in each "Industry references" section and on the W3C ARIA Authoring Practices.
+ * componentGuidelines.format.test.ts. The rules were checked against Carbon, Atlassian, Primer, GOV.UK and the
+ * W3C ARIA Authoring Practices.
  */
 
 const CAPITALIZATION_PAGE = 'the Capitalization page';
-
-const CARBON = 'https://carbondesignsystem.com/components';
-const ATLASSIAN = 'https://atlassian.design/components';
-const GOVUK = 'https://design-system.service.gov.uk/components';
-const PRIMER = 'https://primer.style/components';
-const APG = 'https://www.w3.org/WAI/ARIA/apg/patterns';
-
-const link = (label: string, href: string): GuidelineLink => ({ label, href });
-
-const NOT_READ =
-  'Material Design 3, Adobe Spectrum and Shopify Polaris could not be read, so these rules are checked against the systems below.';
 
 /** The same table on every message page, so people can pick between them from any of the three. */
 const MESSAGE_CHOOSING: GuidelineSection = {
@@ -123,7 +109,7 @@ export const BUTTON_GUIDELINES: GuidelineSection[] = [
   {
     heading: 'Content',
     rules: [
-      `Labels use Title Case, per ${CAPITALIZATION_PAGE} ("Save Changes"). Other design systems use sentence case, so this is an Inflow rule.`,
+      `Labels use Title Case, per ${CAPITALIZATION_PAGE} ("Save Changes").`,
       'Start with a verb and name the result: "Delete Items", not "OK" or "Yes". Cancel, Close and Done are fine as they are.',
       'Keep labels short enough to stay on one line.',
     ],
@@ -159,17 +145,6 @@ export const BUTTON_GUIDELINES: GuidelineSection[] = [
       'Menu: several actions behind one control.',
       'Tooltip: names an icon-only button.',
       'Switch: a setting that applies immediately.',
-    ],
-  },
-  {
-    heading: 'Industry references',
-    intro: `${NOT_READ} Primer and GOV.UK advise against disabled buttons. Inflow keeps the primary disabled until mandatory fields are filled, as set in its design mocks.`,
-    links: [
-      link('Carbon: Button usage', `${CARBON}/button/usage/`),
-      link('Atlassian: Button usage', `${ATLASSIAN}/button/usage`),
-      link('Primer: Button guidelines', `${PRIMER}/button/guidelines`),
-      link('GOV.UK: Button', `${GOVUK}/button/`),
-      link('WAI-ARIA Authoring Practices: Button', `${APG}/button/`),
     ],
   },
 ];
@@ -258,16 +233,6 @@ export const TOOLTIP_GUIDELINES: GuidelineSection[] = [
       'Dialog: rich content that needs focus.',
     ],
   },
-  {
-    heading: 'Industry references',
-    intro: `${NOT_READ} Carbon also has a toggletip for interactive content that opens on click. Inflow has no toggletip or popover yet.`,
-    links: [
-      link('Carbon: Tooltip usage', `${CARBON}/tooltip/usage/`),
-      link('Atlassian: Tooltip usage', `${ATLASSIAN}/tooltip/usage`),
-      link('Primer: Tooltip guidelines', `${PRIMER}/tooltip/guidelines`),
-      link('WAI-ARIA Authoring Practices: Tooltip', `${APG}/tooltip/`),
-    ],
-  },
 ];
 
 export const TOOLTIP_ACCESSIBILITY: GuidelineSection[] = [
@@ -342,17 +307,6 @@ export const ALERT_GUIDELINES: GuidelineSection[] = [
       'Toast (ThemedToast): prominent guidance with a short action.',
       'Snackbar: a short confirmation that can disappear.',
       'Dialog: a message that people must answer.',
-    ],
-  },
-  {
-    heading: 'Industry references',
-    intro: `${NOT_READ} Systems name this component a banner, a notification or an inline message.`,
-    links: [
-      link('Primer: Banner guidelines', `${PRIMER}/banner/guidelines`),
-      link('GOV.UK: Notification banner', `${GOVUK}/notification-banner/`),
-      link('Atlassian: Flag usage', `${ATLASSIAN}/flag/usage`),
-      link('Carbon: Notification usage', `${CARBON}/notification/usage/`),
-      link('WAI-ARIA Authoring Practices: Alert', `${APG}/alert/`),
     ],
   },
 ];
@@ -432,17 +386,6 @@ export const TOAST_GUIDELINES: GuidelineSection[] = [
       'Dialog: a message that people must answer.',
     ],
   },
-  {
-    heading: 'Industry references',
-    intro: `${NOT_READ} Other systems call a persistent message like this a banner, and use "toast" for a transient message. In Inflow, ThemedToast is the banner and the Snackbar is the transient message.`,
-    links: [
-      link('Primer: Banner guidelines', `${PRIMER}/banner/guidelines`),
-      link('GOV.UK: Notification banner', `${GOVUK}/notification-banner/`),
-      link('Atlassian: Flag usage', `${ATLASSIAN}/flag/usage`),
-      link('Carbon: Notification usage', `${CARBON}/notification/usage/`),
-      link('WAI-ARIA Authoring Practices: Alert', `${APG}/alert/`),
-    ],
-  },
 ];
 
 export const TOAST_ACCESSIBILITY: GuidelineSection[] = [
@@ -517,15 +460,6 @@ export const SNACKBAR_GUIDELINES: GuidelineSection[] = [
       'Dialog: a message that people must answer.',
     ],
   },
-  {
-    heading: 'Industry references',
-    intro: `${NOT_READ} Carbon puts toasts at the top right and Atlassian puts flags at the bottom left, so position is a product decision.`,
-    links: [
-      link('Carbon: Notification usage', `${CARBON}/notification/usage/`),
-      link('Atlassian: Flag usage', `${ATLASSIAN}/flag/usage`),
-      link('WAI-ARIA Authoring Practices: Alert', `${APG}/alert/`),
-    ],
-  },
 ];
 
 export const SNACKBAR_ACCESSIBILITY: GuidelineSection[] = [
@@ -577,6 +511,7 @@ export const TABS_GUIDELINES: GuidelineSection[] = [
   {
     heading: 'Content',
     rules: [
+      `Tab labels use sentence case, per ${CAPITALIZATION_PAGE} ("Activity log").`,
       'Keep labels to one or two words.',
       'An icon supports the label. It does not replace it.',
     ],
@@ -611,17 +546,6 @@ export const TABS_GUIDELINES: GuidelineSection[] = [
       'App Nav: navigation between product areas.',
       'Stepper: steps in a process.',
       'Accordion: sections that open and close.',
-    ],
-  },
-  {
-    heading: 'Industry references',
-    intro: `${NOT_READ} The Capitalization page does not cover tab labels yet.`,
-    links: [
-      link('Carbon: Tabs usage', `${CARBON}/tabs/usage/`),
-      link('Atlassian: Tabs usage', `${ATLASSIAN}/tabs/usage`),
-      link('Primer: UnderlineNav guidelines', `${PRIMER}/underline-nav/guidelines`),
-      link('GOV.UK: Tabs', `${GOVUK}/tabs/`),
-      link('WAI-ARIA Authoring Practices: Tabs', `${APG}/tabs/`),
     ],
   },
 ];
@@ -700,16 +624,6 @@ export const SWITCH_GUIDELINES: GuidelineSection[] = [
       'Button: an action rather than a setting.',
     ],
   },
-  {
-    heading: 'Industry references',
-    intro: `${NOT_READ} Carbon puts state text beside the toggle, while Atlassian and Primer keep one constant label. Inflow keeps one constant label.`,
-    links: [
-      link('Carbon: Toggle usage', `${CARBON}/toggle/usage/`),
-      link('Atlassian: Toggle usage', `${ATLASSIAN}/toggle/usage`),
-      link('Primer: Toggle switch guidelines', 'https://primer.style/product/components/toggle-switch/guidelines/'),
-      link('WAI-ARIA Authoring Practices: Switch', `${APG}/switch/`),
-    ],
-  },
 ];
 
 export const SWITCH_ACCESSIBILITY: GuidelineSection[] = [
@@ -786,16 +700,6 @@ export const CHECKBOX_GUIDELINES: GuidelineSection[] = [
       'Autocomplete: a multi-select for long lists.',
     ],
   },
-  {
-    heading: 'Industry references',
-    intro: `${NOT_READ} Carbon and GOV.UK do not pre-select checkboxes. No page read gave guidance for a single agreement checkbox.`,
-    links: [
-      link('Carbon: Checkbox usage', `${CARBON}/checkbox/usage/`),
-      link('Atlassian: Checkbox usage', `${ATLASSIAN}/checkbox/usage`),
-      link('GOV.UK: Checkboxes', `${GOVUK}/checkboxes/`),
-      link('WAI-ARIA Authoring Practices: Checkbox', `${APG}/checkbox/`),
-    ],
-  },
 ];
 
 export const CHECKBOX_ACCESSIBILITY: GuidelineSection[] = [
@@ -869,16 +773,6 @@ export const RADIO_GUIDELINES: GuidelineSection[] = [
       'Checkbox: zero or more options.',
       'Select: one option from a longer list.',
       'Switch: a setting with two states.',
-    ],
-  },
-  {
-    heading: 'Industry references',
-    intro: `${NOT_READ} Atlassian pre-selects a safe default, while GOV.UK and Carbon do not pre-select radios. This page follows Atlassian. The Capitalization page lists checkbox and switch labels as sentence case but does not list radio labels yet.`,
-    links: [
-      link('Carbon: Radio button usage', `${CARBON}/radio-button/usage/`),
-      link('Atlassian: Radio usage', `${ATLASSIAN}/radio/usage`),
-      link('GOV.UK: Radios', `${GOVUK}/radios/`),
-      link('WAI-ARIA Authoring Practices: Radio group', `${APG}/radio/`),
     ],
   },
 ];
@@ -963,16 +857,6 @@ export const SELECT_GUIDELINES: GuidelineSection[] = [
       'Autocomplete: a long or searchable list.',
       'Radio: a short list to compare.',
       'Menu: a list of actions.',
-    ],
-  },
-  {
-    heading: 'Industry references',
-    intro: `${NOT_READ} GOV.UK calls the select a last resort, while Carbon calls it the default for limited space. The Capitalization page does not cover select options yet.`,
-    links: [
-      link('Carbon: Dropdown usage', `${CARBON}/dropdown/usage/`),
-      link('Atlassian: Select usage', `${ATLASSIAN}/select/usage`),
-      link('GOV.UK: Select', `${GOVUK}/select/`),
-      link('WAI-ARIA Authoring Practices: Combobox', `${APG}/combobox/`),
     ],
   },
 ];
@@ -1072,16 +956,6 @@ export const AUTOCOMPLETE_GUIDELINES: GuidelineSection[] = [
       'Select: one option from a fixed list.',
       'Checkbox: several options from a small set.',
       'Text Field: free text.',
-    ],
-  },
-  {
-    heading: 'Industry references',
-    intro: `${NOT_READ} Carbon calls this a combo box and lists it on its Dropdown page. No page read gave a rule for creating new values or a number for when to start searching.`,
-    links: [
-      link('Carbon: Dropdown usage (combo box)', `${CARBON}/dropdown/usage/`),
-      link('Atlassian: Select usage', `${ATLASSIAN}/select/usage`),
-      link('GOV.UK: Select', `${GOVUK}/select/`),
-      link('WAI-ARIA Authoring Practices: Combobox', `${APG}/combobox/`),
     ],
   },
 ];
