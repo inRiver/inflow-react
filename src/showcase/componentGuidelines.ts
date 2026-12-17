@@ -1,5 +1,8 @@
 import type { GuidelineSection } from './GuidelineSections';
 
+export * from './componentGuidelines.batch1';
+export * from './componentGuidelines.batch2';
+
 /*
  * Guideline content for the component pages. Every component uses the same headings, in this order,
  * where they apply: When to use, When not to use, Where actions go (surfaces that host actions),
@@ -79,7 +82,7 @@ export const DIALOG_GUIDELINES: GuidelineSection[] = [
       'For non-critical messages. Use a Toast or Snackbar, or an inline Alert.',
       'For longer forms or detail that benefit from keeping the page visible. Use a right panel.',
       'For tasks that need a whole page of their own.',
-      'To open another dialog from a dialog.',
+      'To open another dialog from a dialog. Avoid it, and never stack more than two.',
     ],
   },
   {

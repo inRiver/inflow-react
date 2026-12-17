@@ -111,4 +111,19 @@ describe('component page guidelines', () => {
     expect(screen.getByText('Bottom panel type')).toBeInTheDocument();
     expect(demoRegistry.detailpanel).toBeUndefined();
   });
+
+  it.each(['button', 'tooltip', 'alert', 'toast', 'snackbar', 'tabs', 'switch', 'checkbox', 'radio', 'select', 'autocomplete', 'textfield', 'menu', 'togglebutton', 'checkboxgroup', 'radiogroup'])(
+    '%s page shows headed guidelines and accessibility notes',
+    (id) => {
+      renderPage(id);
+
+      const guidelines = document.getElementById('guidelines') as HTMLElement;
+      expect(within(guidelines).getByRole('heading', { name: 'When to use' })).toBeInTheDocument();
+      expect(within(guidelines).getByRole('heading', { name: 'Behavior' })).toBeInTheDocument();
+
+      const accessibility = document.getElementById('accessibility') as HTMLElement;
+      expect(within(accessibility).getByRole('heading', { name: 'Known issues' })).toBeInTheDocument();
+    },
+    20000,
+  );
 });
