@@ -33,6 +33,7 @@ const rules: CapitalizationRule[] = [
   { element: 'Table Column Headers', style: 'Title Case', examples: ['Name', 'Email Address'] },
   { element: 'Checkbox / Switch Labels', style: 'Sentence case', examples: ['Receive email updates'] },
   { element: 'Snackbar Messages', style: 'Sentence case', examples: ['Item added to cart.'] },
+  { element: 'Panel Titles', style: 'Title Case', examples: ['Edit Product', 'Create Signal'] },
   { element: 'Modals', style: 'Sentence case', examples: ['Delete items?'] },
 ];
 
