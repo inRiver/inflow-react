@@ -74,4 +74,21 @@ describe('RightPanelDemo', () => {
     fireEvent.click(within(panel).getByRole('button', { name: 'Back' }));
     expect(within(panel).getByRole('heading', { name: 'Create Signal' })).toBeInTheDocument();
   });
+
+  it('create signal resets to an empty form when closed from the assistant and reopened', async () => {
+    renderWithInflow(<RightPanelDemo />);
+
+    selectScenario('Create signal');
+    fireEvent.click(screen.getByRole('button', { name: 'Open create signal' }));
+
+    let panel = await screen.findByRole('complementary', { name: 'Right panel example' });
+    fireEvent.click(within(panel).getByRole('button', { name: 'Open Query Assistant' }));
+    fireEvent.click(within(panel).getAllByRole('button', { name: /^Close/ })[0]);
+    await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Right panel example' })).not.toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open create signal' }));
+    panel = await screen.findByRole('complementary', { name: 'Right panel example' });
+    expect(within(panel).getByRole('heading', { name: 'Create Signal' })).toBeInTheDocument();
+    expect(within(panel).getByRole('textbox', { name: /Signal name/ })).toHaveValue('');
+  });
 });

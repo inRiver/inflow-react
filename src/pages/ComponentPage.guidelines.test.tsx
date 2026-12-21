@@ -5,7 +5,7 @@ import { renderWithInflow } from '../test/renderWithInflow';
 import { demoRegistry, getComponentDocMeta } from '../showcase/demos/registry';
 import { ComponentPage } from './ComponentPage';
 
-// The Right Panel page opens a bottom panel with a grid by default. A stub keeps these page tests fast.
+// The Panels page opens a bottom panel with a grid by default. A stub keeps these page tests fast.
 vi.mock('ag-grid-react', () => ({ AgGridReact: () => <div data-testid="mock-grid" /> }));
 
 function renderPage(componentName: string) {
@@ -66,7 +66,7 @@ describe('component page guidelines', () => {
     expect(within(guidelines).getByText(/baseline usage patterns/)).toBeInTheDocument();
   });
 
-  it('keeps the right panel layouts recipe on the Right Panel page', () => {
+  it('keeps the right panel layouts recipe on the Panels page', () => {
     renderPage('rightpanel');
 
     expect(screen.getByText('Push, overlay and chat layouts')).toBeInTheDocument();
@@ -100,7 +100,23 @@ describe('component page guidelines', () => {
     expect(within(guidelines).getByText(/Breadcrumbs replace a back action/)).toBeInTheDocument();
   });
 
-  it('combines the detail panel and bottom panel into the Right Panel page as panel types', () => {
+  it('shows the right panel reference tables inside the Guidelines section', () => {
+    renderPage('rightpanel');
+
+    const guidelines = document.getElementById('guidelines') as HTMLElement;
+    expect(within(guidelines).getByRole('table', { name: 'Core rules' })).toBeInTheDocument();
+    expect(within(guidelines).getByRole('table', { name: 'Panel scenarios' })).toBeInTheDocument();
+    expect(within(guidelines).getAllByText(/Discard changes\?/, { selector: 'td' }).length).toBeGreaterThan(0);
+  });
+
+  it('keeps the right panel layouts recipe on the Panels page', () => {
+    renderPage('rightpanel');
+
+    expect(screen.getByText('Push, overlay and chat layouts')).toBeInTheDocument();
+    expect(demoRegistry.rightpanelpattern).toBeUndefined();
+  });
+
+  it('combines the detail panel and bottom panel into the Panels page as panel types', () => {
     renderPage('rightpanel');
 
     const guidelines = document.getElementById('guidelines') as HTMLElement;

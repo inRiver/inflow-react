@@ -24,10 +24,12 @@ export interface ThemedDetailPanelProps {
   /** Short caption next to a compact title, for example a count. */
   subtitle?: ReactNode;
   width?: number | string;
+  /** Accessible label for the back button. */
+  backAriaLabel?: string;
 }
 
 export const ThemedDetailPanel = forwardRef<HTMLDivElement, ThemedDetailPanelProps>(
-  function ThemedDetailPanel({ title, onBack, onClose, children, actions, compact = false, subtitle, width = '100%' }, ref) {
+  function ThemedDetailPanel({ title, onBack, onClose, children, actions, compact = false, subtitle, width = '100%', backAriaLabel = 'Back' }, ref) {
     return (
       <Box
         ref={ref}
@@ -53,7 +55,7 @@ export const ThemedDetailPanel = forwardRef<HTMLDivElement, ThemedDetailPanelPro
           <Box sx={(theme) => ({ display: 'flex', alignItems: 'center', gap: theme.spacing(1), minWidth: 0 })}>
             {onBack && (
               <IconButton
-                aria-label="Back"
+                aria-label={backAriaLabel}
                 size="small"
                 onClick={onBack}
                 sx={{ color: 'text.secondary', borderRadius: 1 }}
