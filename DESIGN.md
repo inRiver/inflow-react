@@ -127,7 +127,7 @@ These are two different panels. The right panel opens beside the page for forms 
 - **Persistence**: the assistant panel stays open until the user closes it, and conversation history does not persist between sessions. This is current behavior and may change.
 - **Secondary views**: a CTA inside a panel can open a secondary view in place of the original, at the same width, with a back arrow (`onBack`) in the header. An assistant opened this way inside a creation panel returns to it with the back arrow.
 - **Bottom panel**: `ThemedRightPanel` with `position="bottom"` and a compact `ThemedDetailPanel`. It sits over the page with no backdrop, no push mode, no scroll lock and no drop shadow. Height starts at 360px and is dragged between 200px and 90% of the viewport from a pill with a dotted grip on the top edge. The actions sit at the top right of the header before the X, as small outlined primary buttons, with no footer and no Cancel.
-- **Reference**: the scenarios table (query editor, assistants, create signal, create project, nested query assistant) lives on the Right Panel page.
+- **Reference**: the scenarios table (query editor, assistants, create signal, create project, nested query assistant) lives on the Panels page.
 
 ### ThemedAppNav
 

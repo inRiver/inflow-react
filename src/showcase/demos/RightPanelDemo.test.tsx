@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { renderWithInflow } from '../../test/renderWithInflow';
 import { RightPanelDemo } from './RightPanelDemo';
 
@@ -7,6 +7,10 @@ function selectScenario(name: string) {
   fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Scenario' }));
   fireEvent.click(screen.getByRole('option', { name }));
 }
+
+vi.mock('ag-grid-react', () => ({
+  AgGridReact: () => <div data-testid="mock-grid" />,
+}));
 
 describe('RightPanelDemo', () => {
   it('demonstrates a fixed wide modal overlay', async () => {
@@ -73,5 +77,29 @@ describe('RightPanelDemo', () => {
 
     fireEvent.click(within(panel).getByRole('button', { name: 'Back' }));
     expect(within(panel).getByRole('heading', { name: 'Create Signal' })).toBeInTheDocument();
+  });
+
+  it('create signal resets to an empty form when closed from the assistant and reopened', async () => {
+    renderWithInflow(<RightPanelDemo />);
+
+    selectScenario('Create signal');
+    fireEvent.click(screen.getByRole('button', { name: 'Open create signal' }));
+
+    let panel = await screen.findByRole('complementary', { name: 'Right panel example' });
+    fireEvent.click(within(panel).getByRole('button', { name: 'Open Query Assistant' }));
+    fireEvent.click(within(panel).getAllByRole('button', { name: /^Close/ })[0]);
+    await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Right panel example' })).not.toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open create signal' }));
+    panel = await screen.findByRole('complementary', { name: 'Right panel example' });
+    expect(within(panel).getByRole('heading', { name: 'Create Signal' })).toBeInTheDocument();
+    expect(within(panel).getByRole('textbox', { name: /Signal name/ })).toHaveValue('');
+  });
+
+  it('includes the bottom panel type demo below the right panel demo', async () => {
+    renderWithInflow(<RightPanelDemo />);
+
+    expect(screen.getByRole('heading', { name: 'Bottom panel type' })).toBeInTheDocument();
+    expect(await screen.findByTestId('bottom-panel-mock-page')).toBeInTheDocument();
   });
 });

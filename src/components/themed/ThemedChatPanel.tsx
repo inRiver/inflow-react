@@ -431,45 +431,45 @@ export const ThemedChatPanel = forwardRef<HTMLDivElement, ThemedChatPanelProps>(
           }}
         >
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, minWidth: 0 }}>
-          {onBack && (
-            <IconButton aria-label={backAriaLabel} size="small" onClick={onBack} sx={iconButtonSx}>
-              <ArrowBackOutlinedIcon sx={{ fontSize: 22 }} />
-            </IconButton>
-          )}
-          <Box sx={{ position: 'relative', minWidth: 0 }}>
-          <Button
-            id={assistantTriggerId}
-            size="small"
-            endIcon={<ArrowDropDownOutlinedIcon sx={{ fontSize: 18 }} />}
-            aria-haspopup="menu"
-            aria-expanded={Boolean(anchorEl)}
-            aria-controls={anchorEl ? assistantMenuId : undefined}
-            onClick={(event) => setAnchorEl(event.currentTarget)}
-            sx={{
-              height: 24,
-              borderRadius: inflowTokens.radius.full,
-              border: 1,
-              borderColor: 'divider',
-              color: 'primary.main',
-              fontSize: 13,
-              fontWeight: 400,
-              pl: 1.5,
-              pr: 0.75,
-              py: 0,
-              minWidth: 0,
-              maxWidth: '100%',
-              bgcolor: 'background.paper',
-              textTransform: 'none',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              '& .MuiButton-endIcon': { ml: 0.5, mr: 0 },
-              '&:hover': { bgcolor: 'action.hover' },
-            }}
-          >
-            {selected}
-          </Button>
-          </Box>
+            {onBack && (
+              <IconButton aria-label={backAriaLabel} size="small" onClick={onBack} sx={iconButtonSx}>
+                <ArrowBackOutlinedIcon sx={{ fontSize: 22 }} />
+              </IconButton>
+            )}
+            <Box sx={{ position: 'relative', minWidth: 0 }}>
+            <Button
+              id={assistantTriggerId}
+              size="small"
+              endIcon={<ArrowDropDownOutlinedIcon sx={{ fontSize: 18 }} />}
+              aria-haspopup="menu"
+              aria-expanded={Boolean(anchorEl)}
+              aria-controls={anchorEl ? assistantMenuId : undefined}
+              onClick={(event) => setAnchorEl(event.currentTarget)}
+              sx={{
+                height: 24,
+                borderRadius: inflowTokens.radius.full,
+                border: 1,
+                borderColor: 'divider',
+                color: 'primary.main',
+                fontSize: 13,
+                fontWeight: 400,
+                pl: 1.5,
+                pr: 0.75,
+                py: 0,
+                minWidth: 0,
+                maxWidth: '100%',
+                bgcolor: 'background.paper',
+                textTransform: 'none',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                '& .MuiButton-endIcon': { ml: 0.5, mr: 0 },
+                '&:hover': { bgcolor: 'action.hover' },
+              }}
+            >
+              {selected}
+            </Button>
+            </Box>
           </Box>
 
           <Menu

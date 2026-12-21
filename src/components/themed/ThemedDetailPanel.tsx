@@ -24,10 +24,12 @@ export interface ThemedDetailPanelProps {
   /** Short caption next to a compact title, for example a count. */
   subtitle?: ReactNode;
   width?: number | string;
+  /** Accessible label for the back button. */
+  backAriaLabel?: string;
 }
 
 export const ThemedDetailPanel = forwardRef<HTMLDivElement, ThemedDetailPanelProps>(
-  function ThemedDetailPanel({ title, onBack, onClose, children, actions, compact = false, subtitle, width = '100%' }, ref) {
+  function ThemedDetailPanel({ title, onBack, onClose, children, actions, compact = false, subtitle, width = '100%', backAriaLabel = 'Back' }, ref) {
     return (
       <Box
         ref={ref}
@@ -45,7 +47,7 @@ export const ThemedDetailPanel = forwardRef<HTMLDivElement, ThemedDetailPanelPro
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: compact ? theme.spacing(0.5, 1, 0.5, 2) : theme.spacing(2, 2, 1.5, 2),
-            minHeight: compact ? 48 : undefined,
+            minHeight: compact ? theme.spacing(6) : undefined,
             borderBottom: compact ? `1px solid ${theme.palette.divider}` : undefined,
             flexShrink: 0,
           })}
@@ -53,7 +55,7 @@ export const ThemedDetailPanel = forwardRef<HTMLDivElement, ThemedDetailPanelPro
           <Box sx={(theme) => ({ display: 'flex', alignItems: 'center', gap: theme.spacing(1), minWidth: 0 })}>
             {onBack && (
               <IconButton
-                aria-label="Back"
+                aria-label={backAriaLabel}
                 size="small"
                 onClick={onBack}
                 sx={{ color: 'text.secondary', borderRadius: 1 }}
@@ -63,7 +65,7 @@ export const ThemedDetailPanel = forwardRef<HTMLDivElement, ThemedDetailPanelPro
             )}
             <Typography
               variant={compact ? 'subtitle2' : 'h6'}
-              sx={{ fontWeight: 700, lineHeight: compact ? '20px' : '28px', color: 'primary.main' }}
+              sx={(theme) => ({ fontWeight: 700, lineHeight: theme.spacing(compact ? 2.5 : 3.5), color: 'primary.main' })}
             >
               {title}
             </Typography>
