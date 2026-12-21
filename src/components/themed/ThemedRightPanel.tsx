@@ -15,6 +15,7 @@ import {
   type ReactNode,
 } from 'react';
 import DragIndicatorOutlinedIcon from '@mui/icons-material/DragIndicatorOutlined';
+import { inflowTokens } from '../../theme/index.js';
 import { ThemedDialog } from './ThemedDialog.js';
 
 export type ThemedRightPanelMode = 'push' | 'overlay';
@@ -121,14 +122,14 @@ export const ThemedRightPanel = forwardRef<HTMLDivElement, ThemedRightPanelProps
     }, [resolvedWidth]);
 
     useEffect(() => {
-      if (isBottom || mode !== 'push' || !visibleOpen) return undefined;
+      if (isBottom || contained || mode !== 'push' || !visibleOpen) return undefined;
 
       const host = panelRef.current?.closest<HTMLElement>('[data-inflow-root]');
       if (!host) return undefined;
 
       host.style.setProperty(CSS_VAR, `${panelWidth}px`);
       return () => host.style.setProperty(CSS_VAR, '0px');
-    }, [isBottom, mode, panelWidth, visibleOpen]);
+    }, [contained, isBottom, mode, panelWidth, visibleOpen]);
 
     useEffect(() => {
       if (contained || isBottom || mode !== 'overlay' || !visibleOpen) return undefined;
@@ -402,9 +403,7 @@ export const ThemedRightPanel = forwardRef<HTMLDivElement, ThemedRightPanelProps
                   touchAction: 'none',
                   zIndex: 1,
                   outline: 'none',
-                  ...(isBottom
-                    ? { '&:focus-visible [data-testid="bottom-panel-grip"]': { borderColor: theme.palette.primary.main } }
-                    : { '&:focus-visible::after': { bgcolor: theme.palette.primary.main } }),
+                  '&:focus-visible::after': { bgcolor: theme.palette.primary.main },
                   '&::after': {
                     content: '""',
                     position: 'absolute',
@@ -427,19 +426,19 @@ export const ThemedRightPanel = forwardRef<HTMLDivElement, ThemedRightPanelProps
                       bgcolor: theme.palette.background.paper,
                       border: 1,
                       borderColor: theme.palette.divider,
-                      borderRadius: 999,
+                      borderRadius: inflowTokens.radius.full,
                       color: theme.palette.text.secondary,
                       display: 'flex',
-                      height: 16,
+                      height: theme.spacing(2),
                       justifyContent: 'center',
                       left: '50%',
-                      ml: '-20px',
+                      ml: theme.spacing(-2.5),
                       position: 'absolute',
-                      top: -5,
-                      width: 40,
+                      top: theme.spacing(-0.625),
+                      width: theme.spacing(5),
                     }}
                   >
-                    <DragIndicatorOutlinedIcon sx={{ fontSize: 14, transform: 'rotate(90deg)' }} />
+                    <DragIndicatorOutlinedIcon sx={{ fontSize: theme.typography.pxToRem(14), transform: 'rotate(90deg)' }} />
                   </Box>
                 )}
               </Box>

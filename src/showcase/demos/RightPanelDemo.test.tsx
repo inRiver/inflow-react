@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { renderWithInflow } from '../../test/renderWithInflow';
 import { RightPanelDemo } from './RightPanelDemo';
 
@@ -7,6 +7,10 @@ function selectScenario(name: string) {
   fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Scenario' }));
   fireEvent.click(screen.getByRole('option', { name }));
 }
+
+vi.mock('ag-grid-react', () => ({
+  AgGridReact: () => <div data-testid="mock-grid" />,
+}));
 
 describe('RightPanelDemo', () => {
   it('demonstrates a fixed wide modal overlay', async () => {
@@ -90,5 +94,12 @@ describe('RightPanelDemo', () => {
     panel = await screen.findByRole('complementary', { name: 'Right panel example' });
     expect(within(panel).getByRole('heading', { name: 'Create Signal' })).toBeInTheDocument();
     expect(within(panel).getByRole('textbox', { name: /Signal name/ })).toHaveValue('');
+  });
+
+  it('includes the bottom panel type demo below the right panel demo', async () => {
+    renderWithInflow(<RightPanelDemo />);
+
+    expect(screen.getByRole('heading', { name: 'Bottom panel type' })).toBeInTheDocument();
+    expect(await screen.findByTestId('bottom-panel-mock-page')).toBeInTheDocument();
   });
 });

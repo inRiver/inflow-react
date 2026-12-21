@@ -296,6 +296,25 @@ describe('ThemedRightPanel', () => {
       expect(onClose).toHaveBeenCalledOnce();
     });
 
+    it('closes on Escape pressed inside a contained panel', async () => {
+      renderPanel({ position: 'bottom', contained: true });
+
+      const panel = await screen.findByRole('complementary');
+      fireEvent.keyDown(panel, { key: 'Escape' });
+      expect(onClose).toHaveBeenCalledOnce();
+    });
+
+    it('does not shift the host page when contained in push mode', async () => {
+      renderWithInflow(
+        <div data-inflow-root="">
+          <ThemedRightPanel open contained onClose={onClose} aria-label="Embedded panel">Embedded content</ThemedRightPanel>
+        </div>,
+      );
+
+      await screen.findByRole('complementary', { name: 'Embedded panel' });
+      expect(document.querySelector<HTMLElement>('[data-inflow-root]')!.style.getPropertyValue('--infl-right-panel-width')).toBe('');
+    });
+
     it('is resized by dragging the top edge up', async () => {
       renderPanel({ position: 'bottom' });
       const panel = await screen.findByRole('complementary');
