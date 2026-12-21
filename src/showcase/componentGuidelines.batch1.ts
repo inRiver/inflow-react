@@ -104,6 +104,7 @@ export const BUTTON_GUIDELINES: GuidelineSection[] = [
       'Ask for confirmation before a destructive action, in a dialog that says what will be lost.',
       'Give an icon-only button an accessible name and a tooltip.',
       'Do not put a tooltip on a disabled button.',
+      'For an asynchronous action, set loading. The button shows an indicator and is disabled until the action finishes, which prevents a double submit.',
     ],
   },
   {
@@ -161,7 +162,6 @@ export const BUTTON_ACCESSIBILITY: GuidelineSection[] = [
   {
     heading: 'Known issues',
     rules: [
-      'There is no built-in pending state, so nothing prevents a double submit while an action runs.',
       'The outlined button border is 1.70:1 on white, under the 3:1 guideline for non-text contrast. The label passes AA. This is a recorded design exception in DESIGN.md.',
     ],
   },
@@ -809,7 +809,7 @@ export const SELECT_GUIDELINES: GuidelineSection[] = [
     rules: [
       'For two or three options. Use radio buttons.',
       'To choose several options from a small set. Use checkboxes.',
-      'For a long list that people need to search, or when they can add a value. Use an autocomplete.',
+      'For a long list that people need to search, or when they can add a value. Use an autocomplete, because a long select list is hard to scroll and cannot be typed into.',
       'For actions. Use a menu.',
     ],
   },
@@ -874,7 +874,7 @@ export const SELECT_ACCESSIBILITY: GuidelineSection[] = [
   {
     heading: 'Known issues',
     rules: [
-      'People find a select hard to close, type in and scroll, which is why a long list should be an autocomplete.',
+      'A select with no visible label and no aria-label has no accessible name.',
     ],
   },
 ];

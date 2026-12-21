@@ -308,12 +308,12 @@ export const TOGGLEBUTTON_ACCESSIBILITY: GuidelineSection[] = [
     rules: [
       'MUI ToggleButton is a native button with aria-pressed, and ToggleButtonGroup has role="group".',
       'Space and Enter toggle the focused button.',
+      'The group is a single tab stop with a roving tabindex. The arrow keys, Home and End move focus between the buttons.',
     ],
   },
   {
     heading: 'Known issues',
     rules: [
-      'Every button is its own tab stop and the arrow keys do not move between them, unlike a radio group.',
       'The group has no name unless you add aria-label or aria-labelledby.',
       'An exclusive group can be cleared by clicking the selected button, which passes null to onChange. Ignore null so one option always stays selected.',
     ],
