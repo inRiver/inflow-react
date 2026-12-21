@@ -145,6 +145,11 @@ export function RightPanelDemo() {
   // Create signal state: the assistant opens as a secondary view inside the creation panel
   const [signalView, setSignalView] = useState<'form' | 'assistant'>('form');
   const [signalName, setSignalName] = useState('');
+  const resetSignal = () => {
+    setSignalView('form');
+    setSignalName('');
+    setHasUnsavedChanges(false);
+  };
 
   const selectedScenario = scenarioOptions.find((o) => o.id === scenario);
   const scenarioLabel = selectedScenario?.label ?? 'Custom';
@@ -247,7 +252,10 @@ export function RightPanelDemo() {
         resizable={resizable}
         hasUnsavedChanges={hasUnsavedChanges}
         aria-label="Right panel example"
-        onClose={() => setOpen(false)}
+        onClose={() => {
+          setOpen(false);
+          resetSignal();
+        }}
       >
         {({ requestClose }) => {
 
@@ -374,7 +382,7 @@ export function RightPanelDemo() {
                       variant="contained"
                       disabled={signalName.trim() === ''}
                       onClick={() => {
-                        setSignalName('');
+                        resetSignal();
                         setOpen(false);
                       }}
                     >

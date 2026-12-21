@@ -124,7 +124,7 @@ All spacing is derived from the existing 4px Inflow scale and MUI `theme.spacing
 - **One panel at a time**: opening a second panel replaces the first, after the same discard confirmation when content is unsaved.
 - **Persistence**: the assistant panel stays open until the user closes it, and conversation history does not persist between sessions. This is current behavior and may change.
 - **Secondary views**: a CTA inside a panel can open a secondary view in place of the original, at the same width, with a back arrow (`onBack`) in the header. An assistant opened this way inside a creation panel returns to it with the back arrow.
-- **Reference**: the scenarios table (query editor, assistants, create signal, create project, nested query assistant) lives on the Right Panel page.
+- **Reference**: the scenarios table (query editor, assistants, create signal, create project, nested query assistant) lives on the Panels page.
 
 ### ThemedAppNav
 

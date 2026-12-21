@@ -97,14 +97,14 @@ describe('component page guidelines', () => {
     expect(within(guidelines).getAllByText(/Discard changes\?/, { selector: 'td' }).length).toBeGreaterThan(0);
   });
 
-  it('keeps the right panel layouts recipe on the Right Panel page', () => {
+  it('keeps the right panel layouts recipe on the Panels page', () => {
     renderPage('rightpanel');
 
     expect(screen.getByText('Push, overlay and chat layouts')).toBeInTheDocument();
     expect(demoRegistry.rightpanelpattern).toBeUndefined();
   });
 
-  it('combines the detail panel into the Right Panel page as a panel type', () => {
+  it('combines the detail panel into the Panels page as a panel type', () => {
     renderPage('rightpanel');
 
     const guidelines = document.getElementById('guidelines') as HTMLElement;
