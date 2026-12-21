@@ -4,6 +4,7 @@ import {
   ThemedPageHeader,
   type PageHeaderAction,
 } from '../../components/themed/ThemedPageHeader';
+import CollectionsBookmarkOutlinedIcon from '@mui/icons-material/CollectionsBookmarkOutlined';
 import { ThemedBreadcrumbs } from '../../components/themed/ThemedBreadcrumbs';
 import { CodeBlock } from '../CodeBlock';
 import { DemoFrame } from '../DemoFrame';
@@ -24,18 +25,19 @@ export function PageHeaderDemo() {
 
   const actions: PageHeaderAction[] = [
     { label: 'Cancel', onClick: () => setActivity('Cancel selected.') },
-    { label: 'Save changes', variant: 'filled', onClick: () => setActivity('Save changes selected.') },
+    { label: 'Save Changes', variant: 'filled', onClick: () => setActivity('Save Changes selected.') },
   ];
   const values = { eyebrow: showEyebrow, back: showBack, actions: showActions };
   const codeExample = `import { ThemedBreadcrumbs, ThemedPageHeader } from '@inriver/inflow-react';
 
 <ThemedPageHeader
+  // Breadcrumbs replace the back action. The circle shows an icon for the page instead of a back arrow.
   breadcrumbs={<ThemedBreadcrumbs items={items} />}
+  icon={<CollectionsBookmarkOutlinedIcon />}
   title="Winter collection"
-  onBack={handleBack}
   actions={[
     { label: 'Cancel', onClick: handleCancel },
-    { label: 'Save changes', variant: 'filled', onClick: handleSave },
+    { label: 'Save Changes', variant: 'filled', onClick: handleSave },
   ]}
 />`;
 
@@ -64,7 +66,7 @@ export function PageHeaderDemo() {
                   ]}
                 />
               }
-              onBack={showBack ? () => setActivity('Back selected.') : undefined}
+              icon={<CollectionsBookmarkOutlinedIcon />}
               title="Winter collection"
             />
           </Stack>

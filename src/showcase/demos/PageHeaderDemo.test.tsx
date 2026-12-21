@@ -19,13 +19,14 @@ describe('PageHeaderDemo', () => {
     ).toBeInTheDocument();
   });
 
+
   it('reports header actions and the back button through the activity line', () => {
     renderWithInflow(<PageHeaderDemo />);
 
     expect(screen.getByText('No action selected.')).toBeInTheDocument();
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Save changes' })[0]);
-    expect(screen.getByText('Save changes selected.')).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save Changes' })[0]);
+    expect(screen.getByText('Save Changes selected.')).toBeInTheDocument();
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Cancel' })[0]);
     expect(screen.getByText('Cancel selected.')).toBeInTheDocument();
@@ -37,15 +38,36 @@ describe('PageHeaderDemo', () => {
   it('playground toggles remove the back button, actions, and add an eyebrow', () => {
     renderWithInflow(<PageHeaderDemo />);
 
-    expect(screen.getAllByRole('button', { name: 'Save changes' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Save Changes' })).toHaveLength(2);
     expect(screen.queryByText('Product information')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Show back button' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Show actions' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Show eyebrow (title only)' }));
 
-    expect(screen.queryByRole('button', { name: 'Save changes' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Save Changes' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /back/i })).not.toBeInTheDocument();
     expect(screen.getByText('Product information')).toBeInTheDocument();
+  });
+
+  it('puts the filled primary furthest right, with the outlined action to its left', () => {
+    renderWithInflow(<PageHeaderDemo />);
+
+    const cancel = screen.getAllByRole('button', { name: 'Cancel' })[0];
+    const save = screen.getAllByRole('button', { name: 'Save Changes' })[0];
+    expect(cancel.compareDocumentPosition(save) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(save).toHaveClass('MuiButton-contained');
+    expect(cancel).toHaveClass('MuiButton-outlined');
+  });
+
+  it('shows underlined breadcrumb links for the pages above and a page icon in place of a back arrow', () => {
+    renderWithInflow(<PageHeaderDemo />);
+
+    const trail = screen.getByRole('navigation', { name: 'breadcrumb' });
+    const links = within(trail).getAllByRole('link');
+    expect(links.map((link) => link.textContent)).toEqual(['Catalog', 'Collections']);
+    links.forEach((link) => expect(link).toHaveClass('MuiLink-underlineAlways'));
+    expect(screen.getAllByRole('button', { name: 'Back' })).toHaveLength(1);
+    expect(screen.getByTestId('CollectionsBookmarkOutlinedIcon')).toBeInTheDocument();
   });
 });
