@@ -47,7 +47,7 @@ import { Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions, B
   maxWidth={props.maxWidth}
   fullWidth={props.fullWidth}
 >
-  <DialogTitle>Dialog Title</DialogTitle>
+  <DialogTitle>Dialog title</DialogTitle>
   <DialogContent>
     <DialogContentText>Dialog content goes here.</DialogContentText>
   </DialogContent>
@@ -67,7 +67,7 @@ import { Button } from '@mui/material';
   onClose={() => setOpen(false)}
   maxWidth={props.maxWidth}
   fullWidth={props.fullWidth}
-  title="Dialog Title"
+  title="Dialog title"
   actions={
     <>
       <Button variant="outlined" onClick={() => setOpen(false)}>Cancel</Button>
@@ -100,7 +100,7 @@ import { Button } from '@mui/material';
                 fullWidth={!!props.fullWidth}
                 container={container}
               >
-                <DialogTitle>Dialog Title</DialogTitle>
+                <DialogTitle>Dialog title</DialogTitle>
                 <DialogContent>
                   <DialogContentText>Dialog content goes here.</DialogContentText>
                 </DialogContent>
@@ -119,7 +119,7 @@ import { Button } from '@mui/material';
                 maxWidth={props.maxWidth}
                 fullWidth={!!props.fullWidth}
                 container={container}
-                title="Dialog Title"
+                title="Dialog title"
                 actions={
                   <>
                     <Button variant="outlined" onClick={() => setOpen(false)}>Cancel</Button>

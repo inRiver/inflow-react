@@ -112,4 +112,14 @@ describe('ThemedPageHeader', () => {
     expect(onOther).toHaveBeenCalledOnce();
     expect(onSave).toHaveBeenCalledOnce();
   });
+
+  it('shows a decorative page icon in the circle and lets onBack take its place', () => {
+    const { rerender } = renderWithInflow(<ThemedPageHeader title="Winter collection" icon={<span data-testid="page-icon" />} />);
+    expect(screen.getByTestId('page-icon')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();
+
+    rerender(<ThemedPageHeader title="Winter collection" icon={<span data-testid="page-icon" />} onBack={() => undefined} />);
+    expect(screen.queryByTestId('page-icon')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Back' })).toBeInTheDocument();
+  });
 });

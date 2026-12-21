@@ -25,6 +25,7 @@ import {
   type CustomizationValuesByMethod,
 } from '../showcase/ComponentCustomizationPanel';
 import { CustomizationPlaygroundContext } from '../showcase/CustomizationPlaygroundContext';
+import { GuidelineSections } from '../showcase/GuidelineSections';
 
 const pageSections = [
   { id: 'overview', label: 'Overview & demo' },
@@ -361,19 +362,25 @@ export function ComponentPage() {
                   </Typography>
                 </Box>
 
-                <Typography variant="body1" color="text.secondary">
-                  These are baseline usage patterns for this component category; component-specific guidance can grow here over time.
-                </Typography>
+                {docMeta.guidelineSections ? (
+                  <GuidelineSections sections={docMeta.guidelineSections} />
+                ) : (
+                  <>
+                    <Typography variant="body1" color="text.secondary">
+                      These are baseline usage patterns for this component category; component-specific guidance can grow here over time.
+                    </Typography>
 
-                <Box component="ul" sx={{ m: 0, pl: 2.5, color: 'text.secondary' }}>
-                  {docMeta.guidelines.map((guideline) => (
-                    <Box component="li" key={guideline} sx={{ mb: 1 }}>
-                      <Typography variant="body2" color="inherit">
-                        {guideline}
-                      </Typography>
+                    <Box component="ul" sx={{ m: 0, pl: 2.5, color: 'text.secondary' }}>
+                      {docMeta.guidelines.map((guideline) => (
+                        <Box component="li" key={guideline} sx={{ mb: 1 }}>
+                          <Typography variant="body2" color="inherit">
+                            {guideline}
+                          </Typography>
+                        </Box>
+                      ))}
                     </Box>
-                  ))}
-                </Box>
+                  </>
+                )}
               </Stack>
             </Paper>
 
@@ -393,10 +400,14 @@ export function ComponentPage() {
                   </Typography>
                 </Box>
 
-                <Typography variant="body1" color="text.secondary">
-                  This component follows the accessibility behavior of its underlying UI library. These notes establish
-                  the baseline, and component-specific Inflow accessibility guidance can expand here as needed.
-                </Typography>
+                {docMeta.accessibilitySections ? (
+                  <GuidelineSections sections={docMeta.accessibilitySections} />
+                ) : (
+                  <Typography variant="body1" color="text.secondary">
+                    This component follows the accessibility behavior of its underlying UI library. These notes establish
+                    the baseline, and component-specific Inflow accessibility guidance can expand here as needed.
+                  </Typography>
+                )}
 
                 <MuiLink
                   href={docMeta.muiDocsUrl}
