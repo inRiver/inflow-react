@@ -30,7 +30,7 @@ export function ToastDemo() {
 <ThemedToast
   severity="${severity}"
 ${showTitle ? '  title="Changes saved"\n' : ''}  message="Information message."
-  action={{ label: 'Click here action', onClick: handleAction }}
+  action={{ label: 'View Details', onClick: handleAction }}
   onClose={handleDismiss}
 />`;
 
@@ -42,7 +42,7 @@ ${showTitle ? '  title="Changes saved"\n' : ''}  message="Information message."
             severity={severity}
             title={showTitle ? 'Changes saved' : undefined}
             message="Information message."
-            action={{ label: 'Click here action', onClick: () => setActionCount((count) => count + 1) }}
+            action={{ label: 'View Details', onClick: () => setActionCount((count) => count + 1) }}
             onClose={() => setPreviewVisible(false)}
           />
         ) : (
