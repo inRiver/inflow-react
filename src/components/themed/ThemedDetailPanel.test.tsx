@@ -64,6 +64,15 @@ describe('ThemedDetailPanel', () => {
     expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();
   });
 
+  it('names the back arrow from backAriaLabel', () => {
+    const onBack = vi.fn();
+    renderWithInflow(<ThemedDetailPanel title="Query Assistant" onBack={onBack} backAriaLabel="Back to Create Signal" />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Create Signal' }));
+    expect(onBack).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();
+  });
+
   it('keeps the close button on the title row and the actions in the footer', () => {
     renderWithInflow(
       <ThemedDetailPanel

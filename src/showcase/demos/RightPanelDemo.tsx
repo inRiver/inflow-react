@@ -255,7 +255,7 @@ export function RightPanelDemo() {
         aria-label="Right panel example"
         onClose={() => {
           setOpen(false);
-          resetSignal();
+          if (scenario === 'create-signal') resetSignal();
         }}
       >
         {({ requestClose }) => {
