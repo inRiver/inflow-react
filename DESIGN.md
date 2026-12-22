@@ -115,6 +115,17 @@ All spacing is derived from the existing 4px Inflow scale and MUI `theme.spacing
 - **Labels**: button labels follow the Capitalization page (Title Case). Panel titles use Title Case. Dialog titles use sentence case.
 - **Usage**: one filled primary per surface. Buttons act on the current page; links navigate.
 
+### Right panel guidelines
+
+- **Layout**: push panels sit below the global header, shift content left, and have no backdrop; the background stays interactive. Overlay panels cover the global header with a 50% black backdrop, push nothing, and lock background scroll. A 1px border separates the panel from the content behind it.
+- **Widths**: narrow 320px, medium 400px, wide 520px. Assistants default to 400px. The query editor and creation panels (signal, project) use 520px. An assistant invoked inside a creation panel inherits 520px.
+- **Dismiss**: the X at the top right and the footer Cancel.
+- **Unsaved state**: dismissing a panel with unsaved content asks "Discard changes?" with "Your progress will be lost.", Discard (secondary) and Keep Editing (primary).
+- **One panel at a time**: opening a second panel replaces the first, after the same discard confirmation when content is unsaved.
+- **Persistence**: the assistant panel stays open until the user closes it, and conversation history does not persist between sessions. This is current behavior and may change.
+- **Secondary views**: a CTA inside a panel can open a secondary view in place of the original, at the same width, with a back arrow (`onBack`) in the header. An assistant opened this way inside a creation panel returns to it with the back arrow.
+- **Reference**: the scenarios table (query editor, assistants, create signal, create project, nested query assistant) lives on the Panels page.
+
 ### ThemedAppNav
 
 - **Structure**: fixed 72px `nav` rail with primary items and optional pinned footer items.

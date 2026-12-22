@@ -35,7 +35,7 @@ afterEach(() => {
 const sharedHeadings = ['When to use', 'When not to use', 'Related'];
 
 describe('component page guidelines', () => {
-  it.each(['pageheader', 'dialog'])(
+  it.each(['pageheader', 'dialog', 'rightpanel'])(
     '%s uses the shared headings in its Guidelines section',
     (id) => {
       const sections = getComponentDocMeta(id, demoRegistry[id]).guidelineSections ?? [];
@@ -61,7 +61,7 @@ describe('component page guidelines', () => {
     expect(within(guidelines).getByText(/baseline usage patterns/)).toBeInTheDocument();
   });
 
-  it.each(['pageheader', 'dialog'])(
+  it.each(['pageheader', 'dialog', 'rightpanel'])(
     'renders component-specific accessibility notes and known issues for %s',
     (id) => {
       renderPage(id);
@@ -86,5 +86,31 @@ describe('component page guidelines', () => {
     const guidelines = document.getElementById('guidelines') as HTMLElement;
     expect(within(guidelines).getByRole('heading', { name: 'Breadcrumbs' })).toBeInTheDocument();
     expect(within(guidelines).getByText(/Breadcrumbs replace a back action/)).toBeInTheDocument();
+  });
+
+  it('shows the right panel reference tables inside the Guidelines section', () => {
+    renderPage('rightpanel');
+
+    const guidelines = document.getElementById('guidelines') as HTMLElement;
+    expect(within(guidelines).getByRole('table', { name: 'Core rules' })).toBeInTheDocument();
+    expect(within(guidelines).getByRole('table', { name: 'Panel scenarios' })).toBeInTheDocument();
+    expect(within(guidelines).getAllByText(/Discard changes\?/, { selector: 'td' }).length).toBeGreaterThan(0);
+  });
+
+  it('keeps the right panel layouts recipe on the Panels page', () => {
+    renderPage('rightpanel');
+
+    expect(screen.getByText('Push, overlay and chat layouts')).toBeInTheDocument();
+    expect(demoRegistry.rightpanelpattern).toBeUndefined();
+  });
+
+  it('combines the detail panel into the Panels page as a panel type', () => {
+    renderPage('rightpanel');
+
+    const guidelines = document.getElementById('guidelines') as HTMLElement;
+    expect(within(guidelines).getByRole('table', { name: 'Panel types' })).toBeInTheDocument();
+    expect(within(guidelines).getByRole('heading', { name: 'Secondary views' })).toBeInTheDocument();
+    expect(screen.getByText('Detail panel type')).toBeInTheDocument();
+    expect(demoRegistry.detailpanel).toBeUndefined();
   });
 });

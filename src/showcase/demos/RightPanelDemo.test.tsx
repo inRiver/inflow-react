@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderWithInflow } from '../../test/renderWithInflow';
 import { RightPanelDemo } from './RightPanelDemo';
@@ -31,5 +31,79 @@ describe('RightPanelDemo', () => {
     act(() => window.dispatchEvent(new Event('hashchange')));
 
     await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Right panel example' })).not.toBeInTheDocument());
+  });
+
+  it('shows the close button in the title row and Cancel before the primary in the footer', async () => {
+    renderWithInflow(<RightPanelDemo />);
+
+    selectScenario('Default');
+    fireEvent.click(screen.getByRole('button', { name: 'Open default' }));
+
+    const panel = await screen.findByRole('complementary', { name: 'Right panel example' });
+    expect(within(panel).getByRole('button', { name: 'Close detail panel' })).toBeInTheDocument();
+    const cancel = within(panel).getByRole('button', { name: 'Cancel' });
+    const save = within(panel).getByRole('button', { name: 'Save' });
+    expect(cancel.compareDocumentPosition(save) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('create signal keeps the primary disabled until the mandatory field is filled', async () => {
+    renderWithInflow(<RightPanelDemo />);
+
+    selectScenario('Create signal');
+    fireEvent.click(screen.getByRole('button', { name: 'Open create signal' }));
+
+    const panel = await screen.findByRole('complementary', { name: 'Right panel example' });
+    expect(panel).toHaveStyle({ width: '520px' });
+    expect(within(panel).getByRole('button', { name: 'Save Signal' })).toBeDisabled();
+
+    fireEvent.change(within(panel).getByRole('textbox', { name: /Signal name/ }), { target: { value: 'Price drop' } });
+    expect(within(panel).getByRole('button', { name: 'Save Signal' })).toBeEnabled();
+  });
+
+  it('create signal opens the assistant as a secondary view and returns with the back arrow', async () => {
+    renderWithInflow(<RightPanelDemo />);
+
+    selectScenario('Create signal');
+    fireEvent.click(screen.getByRole('button', { name: 'Open create signal' }));
+
+    const panel = await screen.findByRole('complementary', { name: 'Right panel example' });
+    fireEvent.click(within(panel).getByRole('button', { name: 'Open Query Assistant' }));
+    expect(panel).toHaveStyle({ width: '520px' });
+    expect(within(panel).getByTestId('themed-chat-panel')).toBeInTheDocument();
+
+    fireEvent.click(within(panel).getByRole('button', { name: 'Back' }));
+    expect(within(panel).getByRole('heading', { name: 'Create Signal' })).toBeInTheDocument();
+  });
+
+  it('create signal resets to an empty form when closed from the assistant and reopened', async () => {
+    renderWithInflow(<RightPanelDemo />);
+
+    selectScenario('Create signal');
+    fireEvent.click(screen.getByRole('button', { name: 'Open create signal' }));
+
+    let panel = await screen.findByRole('complementary', { name: 'Right panel example' });
+    fireEvent.click(within(panel).getByRole('button', { name: 'Open Query Assistant' }));
+    fireEvent.click(within(panel).getAllByRole('button', { name: /^Close/ })[0]);
+    await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Right panel example' })).not.toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open create signal' }));
+    panel = await screen.findByRole('complementary', { name: 'Right panel example' });
+    expect(within(panel).getByRole('heading', { name: 'Create Signal' })).toBeInTheDocument();
+    expect(within(panel).getByRole('textbox', { name: /Signal name/ })).toHaveValue('');
+  });
+
+  it('keeps the playground hasUnsavedChanges setting when a panel other than Create signal closes', async () => {
+    renderWithInflow(<RightPanelDemo />);
+
+    selectScenario('Default');
+    fireEvent.click(screen.getByRole('button', { name: 'Open default' }));
+    const panel = await screen.findByRole('complementary', { name: 'Right panel example' });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'hasUnsavedChanges' }));
+
+    fireEvent.click(within(panel).getAllByRole('button', { name: /^Close/ })[0]);
+    fireEvent.click(await screen.findByRole('button', { name: 'Discard' }));
+    await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Right panel example' })).not.toBeInTheDocument());
+
+    await waitFor(() => expect(screen.getByRole('checkbox', { name: 'hasUnsavedChanges' })).toBeChecked());
   });
 });
