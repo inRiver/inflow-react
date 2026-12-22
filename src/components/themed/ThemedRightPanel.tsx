@@ -12,7 +12,9 @@ import {
   useImperativeHandle,
   useRef,
   useState,
+  type ReactElement,
   type ReactNode,
+  type RefAttributes,
 } from 'react';
 import DragIndicatorOutlinedIcon from '@mui/icons-material/DragIndicatorOutlined';
 import { inflowTokens } from '../../theme/index.js';
@@ -48,33 +50,40 @@ interface ActivePanelRegistration {
 
 let activePanel: ActivePanelRegistration | null = null;
 
-export interface ThemedRightPanelProps {
+/** Resolves to `never` on a bottom panel, so a right-panel-only prop is a type error there. */
+type RightOnly<P extends ThemedRightPanelPosition, T> = P extends 'bottom' ? never : T;
+
+export interface ThemedRightPanelProps<P extends ThemedRightPanelPosition = ThemedRightPanelPosition> {
   open: boolean;
   /**
    * Which edge the panel comes from. Use 'bottom' for content that is too wide for the right panel, such as a
    * wide table. A bottom panel sits over the page with no backdrop, so the page stays visible and interactive,
-   * and is dragged up or down to change its height. `mode` and `width` do not apply to it.
+   * and is dragged up or down to change its height. `mode`, `width` and `topOffset` do not apply to it and are
+   * type errors on it.
    */
-  position?: ThemedRightPanelPosition;
+  position?: P;
   /**
    * Position the panel and its backdrop inside the nearest positioned ancestor instead of the viewport, and leave
    * page scroll alone. Use it to show a panel inside a mock page or an embedded surface. A contained panel does not
    * take focus when it opens, ignores the one-panel-at-a-time rule, and closes on Esc only while focus is inside it.
    */
   contained?: boolean;
-  mode?: ThemedRightPanelMode;
+  /** Right panel only. */
+  mode?: RightOnly<P, ThemedRightPanelMode>;
   variant?: ThemedRightPanelVariant;
-  width?: ThemedRightPanelWidth;
+  /** Right panel only. */
+  width?: RightOnly<P, ThemedRightPanelWidth>;
   onClose: () => void;
   hasUnsavedChanges?: boolean;
   resizable?: boolean;
   closeOnNavigation?: boolean;
-  topOffset?: number;
+  /** Right panel only. */
+  topOffset?: RightOnly<P, number>;
   children?: ReactNode | ((api: ThemedRightPanelRenderApi) => ReactNode);
   'aria-label'?: string;
 }
 
-export const ThemedRightPanel = forwardRef<HTMLDivElement, ThemedRightPanelProps>(
+const ForwardedThemedRightPanel = forwardRef<HTMLDivElement, ThemedRightPanelProps>(
   function ThemedRightPanel(
     {
       open,
@@ -471,4 +480,11 @@ export const ThemedRightPanel = forwardRef<HTMLDivElement, ThemedRightPanelProps
   },
 );
 
-ThemedRightPanel.displayName = 'ThemedRightPanel';
+ForwardedThemedRightPanel.displayName = 'ThemedRightPanel';
+
+// Generic on position so that position="bottom" narrows the right-panel-only props to never.
+export const ThemedRightPanel = ForwardedThemedRightPanel as <
+  P extends ThemedRightPanelPosition = ThemedRightPanelPosition,
+>(
+  props: ThemedRightPanelProps<P> & RefAttributes<HTMLDivElement>,
+) => ReactElement | null;

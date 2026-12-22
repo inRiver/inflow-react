@@ -259,7 +259,21 @@ describe('ThemedRightPanel', () => {
   });
 
   describe('position="bottom"', () => {
+    it('accepts mode, width and topOffset only on the right panel', () => {
+      const right = <ThemedRightPanel open onClose={onClose} mode="overlay" width="wide" topOffset={48} />;
+      const bottom = <ThemedRightPanel open onClose={onClose} position="bottom" resizable={false} />;
+      // @ts-expect-error mode does not apply to position="bottom"
+      const withMode = <ThemedRightPanel open onClose={onClose} position="bottom" mode="overlay" />;
+      // @ts-expect-error width does not apply to position="bottom"
+      const withWidth = <ThemedRightPanel open onClose={onClose} position="bottom" width="wide" />;
+      // @ts-expect-error topOffset does not apply to position="bottom"
+      const withTopOffset = <ThemedRightPanel open onClose={onClose} position="bottom" topOffset={48} />;
+
+      expect([right, bottom, withMode, withWidth, withTopOffset]).toHaveLength(5);
+    });
+
     it('sits over the page from the bottom edge with no backdrop and no scroll lock', async () => {
+      // mode is a type error on <ThemedRightPanel position="bottom">; a caller that passes it anyway still gets a bottom panel.
       renderPanel({ position: 'bottom', mode: 'push' });
 
       const panel = await screen.findByRole('complementary', { name: 'Product details' });
