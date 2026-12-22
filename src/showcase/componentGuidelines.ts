@@ -115,7 +115,7 @@ const PANEL_ACTION_RULES = [
   'Right panel: the close X sits at the top right, in line with the title. Actions sit at the bottom right in a pinned footer. Cancel is always required.',
   'Right panel: order actions by priority from the right edge. The filled primary is furthest right and Cancel, the outlined action, sits to its left. Use one filled primary per surface.',
   'Bottom panel: the actions sit at the top right of the header, before the X, as small outlined primary buttons. There is no footer and no filled primary.',
-  'Bottom panel: there is no Cancel, because the X dismisses the panel.',
+  'Bottom panel: there is no Cancel, because the panel is non-blocking and the X dismisses it.',
   'Disable the primary while mandatory fields are empty, and enable it once they are filled.',
   CAPITALIZATION_RULE,
 ];

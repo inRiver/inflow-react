@@ -67,6 +67,10 @@ export const THEMED_COMPONENT_INFO: Record<string, ThemedComponentInfo> = {
     reason:
       'Adds built-in title/actions slots and consistent close-button behavior instead of manual DialogTitle/DialogContent/DialogActions composition.',
   },
+  detailpanel: {
+    themedName: 'ThemedDetailPanel',
+    reason: 'Provides the title, close control, scrollable editor body, and footer-action shell for detail views.',
+  },
   menu: {
     themedName: 'ThemedMenu',
     reason:
