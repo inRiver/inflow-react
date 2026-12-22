@@ -6,6 +6,25 @@ import { ThemedDetailPanel, ThemedDetailPanelSection } from './ThemedDetailPanel
 import { ThemedRightPanel } from './ThemedRightPanel';
 
 describe('ThemedDetailPanel', () => {
+  it('compact puts the actions in the header before the close button and has no footer', () => {
+    renderWithInflow(
+      <ThemedDetailPanel
+        compact
+        title="Compare products"
+        subtitle="12 products"
+        onClose={() => undefined}
+        actions={<button>Apply Selection</button>}
+      >
+        Body
+      </ThemedDetailPanel>,
+    );
+
+    const buttons = screen.getAllByRole('button').map((button) => button.textContent || button.getAttribute('aria-label'));
+    expect(buttons).toEqual(['Apply Selection', 'Close detail panel']);
+    expect(screen.getByText('12 products')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Compare products' })).toBeInTheDocument();
+  });
+
   it('renders its title as an h6 and its children in the panel body', () => {
     renderWithInflow(
       <ThemedDetailPanel title="Edit product">

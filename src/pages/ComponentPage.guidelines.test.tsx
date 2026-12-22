@@ -5,6 +5,9 @@ import { renderWithInflow } from '../test/renderWithInflow';
 import { demoRegistry, getComponentDocMeta } from '../showcase/demos/registry';
 import { ComponentPage } from './ComponentPage';
 
+// The Panels page opens a bottom panel with a grid by default. A stub keeps these page tests fast.
+vi.mock('ag-grid-react', () => ({ AgGridReact: () => <div data-testid="mock-grid" /> }));
+
 function renderPage(componentName: string) {
   return renderWithInflow(
     <MemoryRouter initialEntries={[`/components/${componentName}`]}>
@@ -46,11 +49,13 @@ describe('component page guidelines', () => {
   );
 
   it('renders the headed guidelines inside the Guidelines section, not under the demo', () => {
-    renderPage('pageheader');
+    renderPage('rightpanel');
 
     const guidelines = document.getElementById('guidelines') as HTMLElement;
     expect(within(guidelines).getByRole('heading', { name: 'Where actions go' })).toBeInTheDocument();
-    expect(within(guidelines).getByRole('heading', { name: 'When not to use' })).toBeInTheDocument();
+    expect(within(guidelines).getByRole('table', { name: 'Core rules' })).toBeInTheDocument();
+    expect(within(guidelines).getByRole('table', { name: 'Panel scenarios' })).toBeInTheDocument();
+    expect(within(guidelines).getAllByText(/Discard changes\?/, { selector: 'td' }).length).toBeGreaterThan(0);
     expect(screen.queryByRole('region', { name: 'Panel guidelines' })).not.toBeInTheDocument();
   });
 
@@ -59,6 +64,13 @@ describe('component page guidelines', () => {
 
     const guidelines = document.getElementById('guidelines') as HTMLElement;
     expect(within(guidelines).getByText(/baseline usage patterns/)).toBeInTheDocument();
+  });
+
+  it('keeps the right panel layouts recipe on the Panels page', () => {
+    renderPage('rightpanel');
+
+    expect(screen.getByText('Push, overlay and chat layouts')).toBeInTheDocument();
+    expect(demoRegistry.rightpanelpattern).toBeUndefined();
   });
 
   it.each(['pageheader', 'dialog', 'rightpanel'])(
@@ -104,13 +116,15 @@ describe('component page guidelines', () => {
     expect(demoRegistry.rightpanelpattern).toBeUndefined();
   });
 
-  it('combines the detail panel into the Panels page as a panel type', () => {
+  it('combines the detail panel and bottom panel into the Panels page as panel types', () => {
     renderPage('rightpanel');
 
     const guidelines = document.getElementById('guidelines') as HTMLElement;
     expect(within(guidelines).getByRole('table', { name: 'Panel types' })).toBeInTheDocument();
+    expect(within(guidelines).getByRole('heading', { name: 'Bottom panel' })).toBeInTheDocument();
     expect(within(guidelines).getByRole('heading', { name: 'Secondary views' })).toBeInTheDocument();
     expect(screen.getByText('Detail panel type')).toBeInTheDocument();
+    expect(screen.getByText('Bottom panel type')).toBeInTheDocument();
     expect(demoRegistry.detailpanel).toBeUndefined();
   });
 });
