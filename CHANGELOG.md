@@ -5,7 +5,7 @@ All notable changes to `@inriver/inflow-react` are documented here. This project
 ## [Unreleased]
 
 ### Added
-- Added an optional `onBack` prop to `ThemedDetailPanel`: a back arrow before the title, for a secondary view that replaces the original in place (library-facing).
+- Added optional `onBack` and `backAriaLabel` props to `ThemedDetailPanel`: a back arrow before the title, for a secondary view that replaces the original in place; `backAriaLabel` names the arrow and defaults to "Back" (library-facing).
 - Added optional `onBack` and `backAriaLabel` props to `ThemedChatPanel`, for an assistant nested in another panel; the back arrow sits before the assistant pill (library-facing).
 - Showcase-only: the Panels page has headed guidelines and Accessibility notes: Panel types, When to use, When not to use, Where actions go, the Core rules, Panel widths, Secondary views and Panel scenarios tables from the Right Panel Specs worksheet, and known issues.
 - Showcase-only: a "Create signal" Right Panel scenario (a 520px overlay with a disabled primary until the name is filled and a nested Query Assistant with a back arrow), and a Detail Panel secondary view.

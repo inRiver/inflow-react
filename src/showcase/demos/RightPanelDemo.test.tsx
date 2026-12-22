@@ -91,4 +91,19 @@ describe('RightPanelDemo', () => {
     expect(within(panel).getByRole('heading', { name: 'Create Signal' })).toBeInTheDocument();
     expect(within(panel).getByRole('textbox', { name: /Signal name/ })).toHaveValue('');
   });
+
+  it('keeps the playground hasUnsavedChanges setting when a panel other than Create signal closes', async () => {
+    renderWithInflow(<RightPanelDemo />);
+
+    selectScenario('Default');
+    fireEvent.click(screen.getByRole('button', { name: 'Open default' }));
+    const panel = await screen.findByRole('complementary', { name: 'Right panel example' });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'hasUnsavedChanges' }));
+
+    fireEvent.click(within(panel).getAllByRole('button', { name: /^Close/ })[0]);
+    fireEvent.click(await screen.findByRole('button', { name: 'Discard' }));
+    await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Right panel example' })).not.toBeInTheDocument());
+
+    await waitFor(() => expect(screen.getByRole('checkbox', { name: 'hasUnsavedChanges' })).toBeChecked());
+  });
 });
