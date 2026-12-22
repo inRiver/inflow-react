@@ -82,7 +82,7 @@ export const DIALOG_GUIDELINES: GuidelineSection[] = [
       'For non-critical messages. Use a Toast or Snackbar, or an inline Alert.',
       'For longer forms or detail that benefit from keeping the page visible. Use a right panel.',
       'For tasks that need a whole page of their own.',
-      'To open another dialog from a dialog. Avoid opening a dialog from a dialog. If it is necessary, never stack more than two.',
+      'Avoid opening a dialog from a dialog. If it is necessary, never stack more than two.',
     ],
   },
   {
