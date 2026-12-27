@@ -39,6 +39,8 @@ export function DetailPanelDemo() {
   });
   const [view, setView] = useState<'main' | 'secondary'>('main');
   const [name, setName] = useState('Canvas backpack');
+  const [sku, setSku] = useState('BAG-1042');
+  const [publish, setPublish] = useState(true);
   const [catalog, setCatalog] = useState('Spring collection');
   const title = typeof playgroundProps.title === 'string' ? playgroundProps.title : 'Edit Product';
   const showActions = playgroundProps.showActions === true;
@@ -69,11 +71,17 @@ export function DetailPanelDemo() {
                   onChange={(event) => setName(event.target.value)}
                   fullWidth
                 />
-                <TextField label="SKU" size="small" defaultValue="BAG-1042" fullWidth />
+                <TextField label="SKU" size="small" value={sku} onChange={(event) => setSku(event.target.value)} fullWidth />
               </ThemedDetailPanelSection>
               <ThemedDetailPanelSection
                 title="Publication"
-                headerAction={<Switch defaultChecked slotProps={{ input: { 'aria-label': 'Publish product' } }} />}
+                headerAction={
+                  <Switch
+                    checked={publish}
+                    onChange={(event) => setPublish(event.target.checked)}
+                    slotProps={{ input: { 'aria-label': 'Publish product' } }}
+                  />
+                }
               >
                 <TextField label="Catalog" size="small" value={catalog} fullWidth slotProps={{ input: { readOnly: true } }} />
                 <Box>
@@ -109,7 +117,7 @@ export function DetailPanelDemo() {
         </Box>
       </DemoFrame>
 
-      <PropsPlayground schema={detailPanelSchema} values={playgroundProps} onChange={setPlaygroundProps} />
+      <PropsPlayground sectionId="detail-panel-props" schema={detailPanelSchema} values={playgroundProps} onChange={setPlaygroundProps} />
 
       <CodeBlock code={codeExample} language="tsx" />
     </>

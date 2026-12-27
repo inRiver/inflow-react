@@ -6,7 +6,9 @@ All notable changes to `@inriver/inflow-react` are documented here. This project
 
 ### Added
 - Showcase-only: headed Guidelines and Accessibility sections for Button, Tooltip, Alert, Toast, Snackbar, Tabs, Switch, Checkbox, Radio, Select, Autocomplete, Text Field, Menu, Toggle Button, Checkbox Group and Radio Group. Every page uses the same layout (When to use, When not to use, Variants, Where actions go, Behavior, Content, Choosing between, Do and don't, Related), and a test enforces the order. Each Accessibility section lists current behavior and known issues taken from the code.
-- Added `position="bottom"` to `ThemedRightPanel`: a panel that comes up from the bottom edge over the page for content that is too wide for the right panel. It has no backdrop, no push mode, no scroll lock and no drop shadow, starts at 360px and is dragged between 200px and 90% of the viewport height from a pill with a dotted grip on its top edge (Up, Down, Home and End keys on the separator). `ThemedRightPanelProps` is generic on `position`, so `mode`, `width` and `topOffset` are type errors on `<ThemedRightPanel position="bottom">` (library-facing).
+- Added `position="bottom"` to `ThemedRightPanel` for wide content. It opens over the page without a backdrop or scroll lock. Resize it from the top edge with the pointer or the Up, Down, Home and End keys (library-facing).
+- Bottom panels render on the server and keep the resize handle's accessible range in sync with the viewport or container (library-facing).
+- `ThemedRightPanel` and `ThemedDetailPageShell` accept `mode`, `width` and `topOffset` only when the panel is known to open on the right. Omitting `position` still defaults to the right (library-facing).
 - Added a `contained` prop to `ThemedRightPanel`: positions the panel inside its nearest positioned ancestor instead of the viewport, for mock pages and embedded surfaces. A contained panel does not take focus on open, ignores the one-panel-at-a-time rule and closes on Esc only while focus is inside it (library-facing).
 - Added `compact` and `subtitle` props to `ThemedDetailPanel`: a smaller title with a caption, actions in the header before the close X, no footer and edge-to-edge content, for the bottom panel (library-facing).
 - Showcase-only: the Panels page has a "Bottom panel type" demo (a bottom panel open on a mock page with an AG Grid), and the guidelines compare the right panel and the bottom panel side by side (Panel types, Core rules, a Bottom panel section).
@@ -20,6 +22,12 @@ All notable changes to `@inriver/inflow-react` are documented here. This project
 - Showcase-only: `DESIGN.md` documents action placement for the page header, page body, dialog and panels.
 
 ### Changed
+- Showcase-only: the Panels page now includes the Detail Panel and Right Panel Pattern examples. Both `#/components/detailpanel` and `#/components/rightpanelpattern` redirect to `#/components/rightpanel`.
+- Showcase-only: the panel examples preserve edits across secondary views and clear the bottom panel's selection on close.
+- Showcase-only: the Toast demo shows one banner at a time and separates viewing details from undoing an archive.
+- Showcase-only: the Text Field guidelines identify small as the default size.
+- Overlay panels now sit below their dropdowns and discard dialogs so those controls remain interactive (library-facing).
+- Closing an overlay panel with its discard dialog open restores page scrolling (library-facing).
 - Showcase-only: the Dialog guideline for opening a dialog from a dialog now says to avoid it and never stack more than two.
 - Showcase-only: the Capitalization page has "Radio Labels", "Toggle Button Labels", "Select Options", "Helper Text" and "Tabs" (all sentence case) and "Panel Titles" (Title Case, for example "Edit Product") rows, next to Modals (sentence case). The Error Messages example is now generic text.
 - Showcase-only: right panel and detail panel demos use small text fields, a Cancel and a primary in the footer (disabled until mandatory fields are filled) and Title Case button labels.

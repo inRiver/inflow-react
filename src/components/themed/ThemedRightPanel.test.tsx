@@ -1,8 +1,8 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithInflow } from '../../test/renderWithInflow';
-import { ThemedRightPanel } from './ThemedRightPanel';
+import { ThemedRightPanel, type ThemedRightPanelProps } from './ThemedRightPanel';
 
 const onClose = vi.fn();
 
@@ -201,6 +201,22 @@ describe('ThemedRightPanel', () => {
 
     const backdrop = await screen.findByTestId('right-panel-backdrop');
     expect(getComputedStyle(backdrop).backgroundColor).toBe('rgba(0, 0, 0, 0.5)');
+    const panel = screen.getByRole('complementary');
+    expect(Number(getComputedStyle(backdrop).zIndex)).toBeLessThan(Number(getComputedStyle(panel).zIndex));
+  });
+
+  it.each(['right', 'bottom'] as const)('keeps the %s overlay below its discard dialog', async (position) => {
+    const placement = position === 'bottom' ? { position } : { mode: 'overlay' as const };
+    const originalOverflow = document.body.style.overflow;
+    const { unmount } = renderPanel({ ...placement, hasUnsavedChanges: true });
+    const panel = await screen.findByRole('complementary');
+    fireEvent.keyDown(panel, { key: 'Escape' });
+    const dialog = await screen.findByRole('dialog', { name: 'Discard changes?' });
+    const modal = dialog.closest('.MuiModal-root')!;
+    expect(Number(getComputedStyle(panel).zIndex)).toBeLessThan(Number(getComputedStyle(modal).zIndex));
+    expect(document.body.style.overflow).toBe('hidden');
+    unmount();
+    expect(document.body.style.overflow).toBe(originalOverflow);
   });
 
   it('keeps editing as the primary action and discard as the secondary action', async () => {
@@ -259,8 +275,13 @@ describe('ThemedRightPanel', () => {
   });
 
   describe('position="bottom"', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
     it('accepts mode, width and topOffset only on the right panel', () => {
-      const right = <ThemedRightPanel open onClose={onClose} mode="overlay" width="wide" topOffset={48} />;
+      const existingProps: ThemedRightPanelProps = { open: true, onClose, mode: 'overlay', width: 'wide', topOffset: 48 };
+      const right = <ThemedRightPanel {...existingProps} />;
       const bottom = <ThemedRightPanel open onClose={onClose} position="bottom" resizable={false} />;
       // @ts-expect-error mode does not apply to position="bottom"
       const withMode = <ThemedRightPanel open onClose={onClose} position="bottom" mode="overlay" />;
@@ -272,8 +293,26 @@ describe('ThemedRightPanel', () => {
       expect([right, bottom, withMode, withWidth, withTopOffset]).toHaveLength(5);
     });
 
+    it.each(['right', 'bottom'] as const)('preserves the ref and prop constraints for a variable %s position', async (position) => {
+      const shared = { open: true, onClose, position };
+      const ref: React.RefObject<HTMLDivElement | null> = { current: null };
+      // @ts-expect-error An explicit union of positions must also reject right-only options.
+      const stored: ThemedRightPanelProps<typeof position> = { ...shared, width: 'wide' };
+      // @ts-expect-error The position must be narrowed to right before adding a mode.
+      const withMode = <ThemedRightPanel open onClose={onClose} position={position} mode="push" />;
+      // @ts-expect-error Spreading a variable position must not allow a width.
+      const withWidth = <ThemedRightPanel {...shared} width="wide" />;
+      // @ts-expect-error ComponentProps must keep the position constraint for stored props.
+      const withOffset: React.ComponentProps<typeof ThemedRightPanel> = { ...shared, position: 'bottom', topOffset: 48 };
+
+      expect([stored, withMode, withWidth, withOffset]).toHaveLength(4);
+      renderWithInflow(<ThemedRightPanel {...shared} ref={ref} />);
+      expect(ThemedRightPanel.displayName).toBe('ThemedRightPanel');
+      expect(await screen.findByRole('complementary')).toBe(ref.current);
+    });
+
     it('sits over the page from the bottom edge with no backdrop and no scroll lock', async () => {
-      // mode is a type error on <ThemedRightPanel position="bottom">; a caller that passes it anyway still gets a bottom panel.
+      // @ts-expect-error Simulate a JavaScript caller passing an ignored right-only prop.
       renderPanel({ position: 'bottom', mode: 'push' });
 
       const panel = await screen.findByRole('complementary', { name: 'Product details' });
@@ -291,23 +330,86 @@ describe('ThemedRightPanel', () => {
       expect(document.body.style.overflow).not.toBe('hidden');
     });
 
-    it('does not take focus or replace another open panel when contained', async () => {
+    it.each(['light', 'dark'] as const)('keeps focus and Escape scoped to the intended panel in %s mode', async (mode) => {
+      const closeEmbedded = vi.fn();
       renderWithInflow(
         <>
-          <ThemedRightPanel open onClose={onClose} aria-label="Docked panel">Docked content</ThemedRightPanel>
-          <ThemedRightPanel open position="bottom" contained onClose={onClose} aria-label="Embedded panel">
-            Embedded content
+          <ThemedRightPanel open onClose={onClose}>Docked content</ThemedRightPanel>
+          <ThemedRightPanel open position="bottom" contained onClose={closeEmbedded}>
+            <button>Embedded action</button>
           </ThemedRightPanel>
         </>,
+        { providerProps: { mode } },
       );
 
-      const embedded = await screen.findByRole('complementary', { name: 'Embedded panel' });
-      expect(await screen.findByRole('complementary', { name: 'Docked panel' })).toBeInTheDocument();
+      const embedded = await screen.findByRole('complementary', { name: 'Bottom panel' });
+      expect(await screen.findByRole('complementary', { name: 'Right panel' })).toHaveFocus();
       expect(embedded).not.toHaveFocus();
       expect(onClose).not.toHaveBeenCalled();
+      expect(closeEmbedded).not.toHaveBeenCalled();
 
       fireEvent.keyDown(document, { key: 'Escape' });
       expect(onClose).toHaveBeenCalledOnce();
+      expect(closeEmbedded).not.toHaveBeenCalled();
+
+      const action = within(embedded).getByRole('button', { name: 'Embedded action' });
+      action.focus();
+      fireEvent.keyDown(action, { key: 'Escape' });
+      expect(closeEmbedded).toHaveBeenCalledOnce();
+      expect(onClose).toHaveBeenCalledOnce();
+    });
+
+    it('keeps height, keyboard bounds and the separator in sync with the viewport', async () => {
+      vi.stubGlobal('innerHeight', 320);
+      renderPanel({ position: 'bottom' });
+      const panel = await screen.findByRole('complementary', { name: 'Product details' });
+      const handle = within(panel).getByRole('separator');
+      expect(panel).toHaveStyle({ height: '288px' });
+      expect(handle).toHaveAttribute('aria-valuenow', '288');
+      expect(handle).toHaveAttribute('aria-valuemax', '288');
+
+      vi.stubGlobal('innerHeight', 600);
+      fireEvent.resize(window);
+      expect(handle).toHaveAttribute('aria-valuenow', '360');
+      expect(handle).toHaveAttribute('aria-valuemax', '540');
+      fireEvent.keyDown(handle, { key: 'End' });
+      expect(panel).toHaveStyle({ height: '540px' });
+
+      vi.stubGlobal('innerHeight', 200);
+      fireEvent.resize(window);
+      fireEvent.keyDown(handle, { key: 'Home' });
+      expect(handle).toHaveAttribute('aria-valuemin', '180');
+      expect(handle).toHaveAttribute('aria-valuenow', '180');
+      expect(handle).toHaveAttribute('aria-valuemax', '180');
+    });
+
+    it('observes the contained panel host and disconnects when the panel closes', async () => {
+      const observe = vi.fn();
+      const disconnect = vi.fn();
+      let notifyResize: () => void;
+      vi.stubGlobal('ResizeObserver', class {
+        constructor(callback: () => void) { notifyResize = callback; }
+        observe = observe;
+        disconnect = disconnect;
+      });
+      const content = (open: boolean) => (
+        <div data-testid="panel-host">
+          <ThemedRightPanel open={open} position="bottom" contained onClose={onClose} />
+        </div>
+      );
+      const { rerender } = renderWithInflow(content(true));
+      const handle = await screen.findByRole('separator');
+      const host = screen.getByTestId('panel-host');
+      expect(observe).toHaveBeenCalledWith(host);
+      Object.defineProperty(host, 'clientHeight', { value: 300 });
+      act(() => notifyResize());
+      expect(handle).toHaveAttribute('aria-valuemax', '270');
+      expect(handle).toHaveAttribute('aria-valuenow', '270');
+      fireEvent.keyDown(handle, { key: 'ArrowDown' });
+      expect(handle).toHaveAttribute('aria-valuenow', '260');
+
+      rerender(content(false));
+      expect(disconnect).toHaveBeenCalled();
     });
 
     it('closes on Escape pressed inside a contained panel', async () => {

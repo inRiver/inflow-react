@@ -180,7 +180,7 @@ export const RIGHT_PANEL_GUIDELINES: GuidelineSection[] = [
         [
           'Size',
           'Width presets: narrow 320px, medium 400px, wide 520px. Assistants: 400px by default. Query editor and creation panels: 520px. Drag the left edge to resize, where allowed.',
-          'Height: 360px by default. Drag the top edge between 200px and 90% of the viewport height.',
+          'Starts at 360px when space permits. The upper limit is 90% of the viewport or container height.',
         ],
         [
           'Resize handle',
@@ -227,7 +227,8 @@ export const RIGHT_PANEL_GUIDELINES: GuidelineSection[] = [
     rules: [
       'It comes up from the bottom edge and sits over the page. There is no backdrop and no scroll lock, so the page stays visible and interactive. It has no push mode.',
       'Users drag the top edge up or down to change its height. The keyboard separator uses the Up, Down, Home and End keys.',
-      'It starts at 360px and can be dragged between 200px and 90% of the viewport height.',
+      'The preferred height is 360px and the usual minimum is 200px. Both are limited to 90% of the available height, including in a contained panel.',
+      'Use mode, width and topOffset only on right panels. If the position can change, supply these options only in the right panel branch.',
       'Use the compact detail panel. The title is smaller than the page title, with an optional caption such as a count. The actions sit at the top right of the header, before the X, with outlined primary buttons. Use small buttons. There is no footer.',
       'Do not add a Cancel button. The X dismisses the panel, so Cancel would do the same thing. This is the one exception to the Cancel-always rule.',
       'Put wide content such as tables in an area that scrolls horizontally and vertically inside the panel, so the header stays in place.',
@@ -364,8 +365,8 @@ export const RIGHT_PANEL_ACCESSIBILITY: GuidelineSection[] = [
   {
     heading: 'Current behavior',
     rules: [
-      'The panel is a "complementary" landmark labelled by its aria-label.',
-      'Focus moves to the panel when it opens.',
+      'The panel is a "complementary" landmark. The default accessible name is "Right panel" or "Bottom panel". Use aria-label to give it a specific name.',
+      'Opening a panel moves focus inside it unless it is contained. A contained panel leaves focus in place and handles Esc only when focus is inside it.',
       'Esc closes the panel, or opens the discard dialog when there are unsaved changes.',
       'The resize handle is a keyboard separator that exposes its value and responds to Arrow, Home and End keys.',
       'Overlay mode hides the backdrop from assistive technology and locks page scroll. The bottom panel has no backdrop and does not lock scroll.',
@@ -379,7 +380,7 @@ export const RIGHT_PANEL_ACCESSIBILITY: GuidelineSection[] = [
     rules: [
       'Overlay mode does not trap focus and is not announced as a dialog, so Tab can reach the page behind it.',
       'Focus is not returned to the control that opened the panel when it closes.',
-      'Esc is handled on the whole document, so it also closes a push panel while focus is in the page content.',
+      'A panel outside a container listens for Esc on the document, so it can close while focus is in the page content.',
       'The detail panel title is an h6, which can skip heading levels on pages that use an h1.',
       'The Cancel-always rule is a convention. The actions slot accepts any content.',
     ],

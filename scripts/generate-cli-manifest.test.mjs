@@ -52,6 +52,16 @@ describe('CLI manifest generator', () => {
     assert.equal(chip.props.find((prop) => prop.name === 'ref')?.source, 'React RefAttributes');
   });
 
+  it('keeps the panel interface and forwarded ref visible across both positions', () => {
+    const panel = component('ThemedRightPanel');
+    assert.equal(panel.propsInterface, 'ThemedRightPanelProps');
+    assert.deepEqual(panel.props.map((prop) => prop.name), [
+      'open', 'position', 'contained', 'mode', 'variant', 'width', 'onClose', 'hasUnsavedChanges',
+      'resizable', 'closeOnNavigation', 'topOffset', 'children', 'aria-label', 'ref',
+    ]);
+    assert.equal(panel.props.find((prop) => prop.name === 'ref')?.source, 'React RefAttributes');
+  });
+
   it('preserves Table generics, requiredness and source JSDoc', () => {
     const table = component('ThemedTable');
     assert.deepEqual(table.typeParameters, ['T extends TableRowData = TableRowData']);

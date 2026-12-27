@@ -28,14 +28,21 @@ describe('DetailPanelDemo', () => {
     expect(screen.getByRole('button', { name: 'Save Changes' })).toBeEnabled();
   });
 
-  it('opens a secondary view with a back arrow and returns to the original view', () => {
+  it.each(['Back', 'Cancel', 'Apply'])('preserves product edits on returning from Choose Catalog with %s', (action) => {
     renderWithInflow(<DetailPanelDemo />);
 
+    fireEvent.change(screen.getByRole('textbox', { name: /Product name/ }), { target: { value: 'Canvas tote' } });
+    fireEvent.change(screen.getByLabelText('SKU'), { target: { value: 'TOTE-417' } });
+    fireEvent.click(screen.getByLabelText('Publish product'));
     fireEvent.click(screen.getByRole('button', { name: 'Choose Catalog' }));
     expect(screen.getByRole('heading', { name: 'Choose Catalog' })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    fireEvent.click(screen.getByRole('button', { name: action }));
     expect(screen.getByRole('heading', { name: 'Edit Product' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: /Product name/ })).toHaveValue('Canvas tote');
+    expect(screen.getByLabelText('SKU')).toHaveValue('TOTE-417');
+    expect(screen.getByLabelText('Publish product')).not.toBeChecked();
+    expect(screen.getByLabelText('Catalog')).toHaveValue(action === 'Apply' ? 'Summer collection' : 'Spring collection');
   });
 
   it('removes the footer and close button from the playground toggles', () => {

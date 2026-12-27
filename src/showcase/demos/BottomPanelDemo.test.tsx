@@ -14,12 +14,14 @@ vi.mock('ag-grid-react', () => ({
 }));
 
 describe('BottomPanelDemo', () => {
-  it('shows a bottom panel open by default inside the mock page with no backdrop and the standard footer', async () => {
+  it('shows a bottom panel open by default inside the mock page with no backdrop', async () => {
     renderWithInflow(<BottomPanelDemo />);
 
     const panel = await screen.findByRole('complementary', { name: 'Panel Title' });
     expect(panel).toHaveStyle({ bottom: '0px', height: '360px' });
-    expect(screen.getByTestId('bottom-panel-mock-page')).toContainElement(panel);
+    const mockPage = screen.getByTestId('bottom-panel-mock-page');
+    expect(mockPage).toContainElement(panel);
+    expect(mockPage).toHaveStyle({ position: 'relative', isolation: 'isolate' });
     expect(screen.queryByTestId('right-panel-backdrop')).not.toBeInTheDocument();
     expect(within(panel).getByRole('button', { name: 'Close detail panel' })).toBeInTheDocument();
     expect(within(panel).getByRole('separator', { name: 'Resize panel' })).toHaveAttribute('aria-orientation', 'horizontal');
@@ -35,7 +37,7 @@ describe('BottomPanelDemo', () => {
     expect(gridMocks.props?.rowSelection).toMatchObject({ mode: 'multiRow', checkboxes: true });
   });
 
-  it('keeps the primary disabled until a row is selected', async () => {
+  it.each(['Close detail panel', 'Button'])('requires a fresh selection after closing with %s and reopening', async (name) => {
     renderWithInflow(<BottomPanelDemo />);
 
     const panel = await screen.findByRole('complementary', { name: 'Panel Title' });
@@ -47,16 +49,12 @@ describe('BottomPanelDemo', () => {
       } as unknown as SelectionChangedEvent),
     );
     expect(within(panel).getByRole('button', { name: 'Button' })).toBeEnabled();
-  });
-
-  it('closes with the X and opens again from the page header button', async () => {
-    renderWithInflow(<BottomPanelDemo />);
-
-    const panel = await screen.findByRole('complementary', { name: 'Panel Title' });
-    fireEvent.click(within(panel).getByRole('button', { name: 'Close detail panel' }));
+    fireEvent.click(within(panel).getByRole('button', { name }));
     await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Panel Title' })).not.toBeInTheDocument());
 
     fireEvent.click(screen.getByRole('button', { name: 'Open Panel' }));
-    expect(await screen.findByRole('complementary', { name: 'Panel Title' })).toBeInTheDocument();
+    const reopened = await screen.findByRole('complementary', { name: 'Panel Title' });
+    expect(reopened).toBeInTheDocument();
+    expect(within(reopened).getByRole('button', { name: 'Button' })).toBeDisabled();
   });
 });

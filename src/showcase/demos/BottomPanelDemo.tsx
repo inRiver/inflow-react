@@ -33,11 +33,16 @@ const columnDefs: ColDef[] = COLUMNS.map((column) => ({ field: column, headerNam
 const defaultColDef = { sortable: true, filter: true, resizable: true } as const;
 const rowSelection = { mode: 'multiRow', checkboxes: true, headerCheckbox: true, enableClickSelection: true } as const;
 
-const codeExample = `<ThemedRightPanel
+const codeExample = `const handleClose = () => {
+  setOpen(false);
+  setSelectedCount(0);
+};
+
+<ThemedRightPanel
   open={open}
-  position="bottom" // sits over the page. Drag the handle up to see more columns.
-  contained // demo only: keeps the panel inside the mock page instead of the viewport
-  onClose={() => setOpen(false)}
+  position="bottom" // Drag the handle up to see more rows.
+  contained // The mock page uses position: relative and isolation: isolate.
+  onClose={handleClose}
   aria-label="Panel Title"
 >
   {({ requestClose }) => (
@@ -48,12 +53,18 @@ const codeExample = `<ThemedRightPanel
       onClose={requestClose}
       actions={
         <>
-          <Button size="small" variant="outlined" disabled={selectedCount === 0} onClick={handleApply}>Button</Button>
+          <Button size="small" variant="outlined" disabled={selectedCount === 0} onClick={requestClose}>Button</Button>
         </>
       }
     >
       {/* AG Grid with themeQuartz and the Inflow grid params. It scrolls inside the panel. */}
-      <AgGridReact columnDefs={columnDefs} rowData={rowData} rowSelection={rowSelection} theme={gridTheme} />
+      <AgGridReact
+        columnDefs={columnDefs}
+        rowData={rowData}
+        rowSelection={rowSelection}
+        theme={gridTheme}
+        onSelectionChanged={(event) => setSelectedCount(event.api.getSelectedRows().length)}
+      />
     </ThemedDetailPanel>
   )}
 </ThemedRightPanel>`;
@@ -63,6 +74,10 @@ export function BottomPanelDemo() {
   const [selectedCount, setSelectedCount] = useState(0);
   const gridTheme = useTheme().palette.mode === 'dark' ? darkGridTheme : lightGridTheme;
   const getRowId = useMemo(() => ({ data }: { data: Record<string, string> }) => data['Column 1'], []);
+  const handleClose = () => {
+    setOpen(false);
+    setSelectedCount(0);
+  };
 
   return (
     <>
@@ -84,6 +99,7 @@ export function BottomPanelDemo() {
               minWidth: 560, // the frame scrolls sideways on narrow screens instead of squeezing the page header
               overflow: 'hidden',
               position: 'relative',
+              isolation: 'isolate', // Keep the grid below overlays opened by the surrounding page.
             }}
           >
             <ThemedPageHeader
@@ -97,7 +113,7 @@ export function BottomPanelDemo() {
               contained
               variant="modal"
               aria-label="Panel Title"
-              onClose={() => setOpen(false)}
+              onClose={handleClose}
             >
               {({ requestClose }) => (
                 <ThemedDetailPanel
@@ -107,7 +123,7 @@ export function BottomPanelDemo() {
                   onClose={requestClose}
                   actions={
                     <>
-                      <Button size="small" variant="outlined" disabled={selectedCount === 0} onClick={() => setOpen(false)}>
+                      <Button size="small" variant="outlined" disabled={selectedCount === 0} onClick={requestClose}>
                         Button
                       </Button>
                     </>

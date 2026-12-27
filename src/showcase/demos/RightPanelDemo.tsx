@@ -25,6 +25,7 @@ import {
   type ThemedRightPanelWidth,
 } from '../../components/themed/ThemedRightPanel';
 import { CodeBlock } from '../CodeBlock';
+import { CustomizationPlaygroundContext } from '../CustomizationPlaygroundContext';
 import { DemoFrame } from '../DemoFrame';
 import { PropsPlayground, type PropSchema } from '../PropsPlayground';
 import { BottomPanelDemo } from './BottomPanelDemo';
@@ -47,11 +48,19 @@ const SAMPLE_MESSAGES: ThemedChatMessageDef[] = [
     id: '3',
     role: 'assistant',
     content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do.',
-    actions: ['Action button', 'Action button'],
+    actions: ['Preview Query', 'Edit Query'],
   },
 ];
 
 const CONDITIONS = ['Equals', 'Not equals', 'Contains', 'Is empty'];
+
+interface Condition {
+  attribute: string | null;
+  operator: string | null;
+  value: string | null;
+}
+
+const INITIAL_CONDITION: Condition = { attribute: null, operator: 'Equals', value: null };
 
 const selectedToggleSx = {
   fontFamily: 'inherit',
@@ -62,35 +71,52 @@ const selectedToggleSx = {
   },
 };
 
-function ConditionRow({ onDelete, infoIcon = false, size = 'small' }: { onDelete?: () => void; infoIcon?: boolean; size?: 'small' | 'medium' }) {
+interface ConditionRowProps {
+  onDelete?: () => void;
+  infoIcon?: boolean;
+  size?: 'small' | 'medium';
+  value?: Condition;
+  onChange?: (value: Condition) => void;
+}
+
+function ConditionRow({ onDelete, infoIcon = false, size = 'small', value, onChange }: ConditionRowProps) {
+  const [localCondition, setLocalCondition] = useState(INITIAL_CONDITION);
+  const condition = value ?? localCondition;
+  const update = onChange ?? setLocalCondition;
+
   return (
-    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ alignItems: { xs: 'stretch', sm: 'center' } }}>
       <Autocomplete
         options={['Attribute A', 'Attribute B', 'Attribute C']}
+        value={condition.attribute}
+        onChange={(_, attribute) => update({ ...condition, attribute })}
         size={size}
         sx={{ flex: 1 }}
-        renderInput={(params) => <TextField {...params} size={size} label="Value" />}
+        renderInput={(params) => <TextField {...params} size={size} label="Attribute" />}
       />
       <Autocomplete
         options={CONDITIONS}
-        defaultValue="Equals"
+        value={condition.operator}
+        onChange={(_, operator) => update({ ...condition, operator })}
         size={size}
         sx={{ flex: 1 }}
         renderInput={(params) => <TextField {...params} size={size} label="Condition" />}
       />
       <Autocomplete
         options={['Value 1', 'Value 2', 'Value 3']}
+        value={condition.value}
+        onChange={(_, value) => update({ ...condition, value })}
         size={size}
         sx={{ flex: 1 }}
         renderInput={(params) => <TextField {...params} size={size} label="Value" />}
       />
       {infoIcon && (
-        <IconButton size="small" aria-label="More info" sx={{ color: 'text.secondary' }}>
+        <IconButton size="small" aria-label="More info" sx={{ color: 'text.secondary', width: 'fit-content' }}>
           <Icon baseClassName="material-icons-outlined" sx={{ fontSize: 20 }}>info</Icon>
         </IconButton>
       )}
       {onDelete && (
-        <IconButton size="small" aria-label="Delete condition" onClick={onDelete} sx={{ color: 'text.secondary' }}>
+        <IconButton size="small" aria-label="Delete condition" onClick={onDelete} sx={{ color: 'text.secondary', width: 'fit-content' }}>
           <Icon baseClassName="material-icons-outlined" sx={{ fontSize: 20 }}>delete</Icon>
         </IconButton>
       )}
@@ -133,7 +159,7 @@ export function RightPanelDemo() {
   const [variant, setVariant] = useState<ThemedRightPanelVariant>('assistant');
   const [width, setWidth] = useState<ThemedRightPanelWidth>('medium');
   const [resizable, setResizable] = useState(true);
-  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [playgroundDirty, setPlaygroundDirty] = useState(false);
 
   // Query editor state
   const [qeAndOr, setQeAndOr] = useState<'and' | 'or'>('and');
@@ -146,10 +172,16 @@ export function RightPanelDemo() {
   // Create signal state: the assistant opens as a secondary view inside the creation panel
   const [signalView, setSignalView] = useState<'form' | 'assistant'>('form');
   const [signalName, setSignalName] = useState('');
+  const [signalCondition, setSignalCondition] = useState(INITIAL_CONDITION);
+  const hasUnsavedChanges = scenario === 'create-signal'
+    ? signalName !== '' || signalCondition.attribute !== null || signalCondition.value !== null ||
+      signalCondition.operator !== INITIAL_CONDITION.operator
+    : playgroundDirty;
+
   const resetSignal = () => {
     setSignalView('form');
     setSignalName('');
-    setHasUnsavedChanges(false);
+    setSignalCondition(INITIAL_CONDITION);
   };
 
   const selectedScenario = scenarioOptions.find((o) => o.id === scenario);
@@ -162,8 +194,8 @@ export function RightPanelDemo() {
     setVariant(config.variant);
     setWidth(config.width);
     setResizable(config.resizable);
-    setHasUnsavedChanges(false);
-    setSignalView('form');
+    setPlaygroundDirty(false);
+    resetSignal();
   };
 
   return (
@@ -224,7 +256,7 @@ export function RightPanelDemo() {
           setOpen(values.open === true);
           setWidth(values.width === 'narrow' || values.width === 'wide' ? values.width : 'medium');
           setResizable(values.resizable === true);
-          setHasUnsavedChanges(values.hasUnsavedChanges === true);
+          setPlaygroundDirty(values.hasUnsavedChanges === true);
         }}
       />
 
@@ -398,13 +430,10 @@ export function RightPanelDemo() {
                     required
                     size="small"
                     value={signalName}
-                    onChange={(event) => {
-                      setSignalName(event.target.value);
-                      setHasUnsavedChanges(event.target.value !== '');
-                    }}
+                    onChange={(event) => setSignalName(event.target.value)}
                     fullWidth
                   />
-                  <ConditionRow infoIcon />
+                  <ConditionRow infoIcon value={signalCondition} onChange={setSignalCondition} />
                   <Box>
                     <Button variant="outlined" onClick={() => setSignalView('assistant')}>Open Query Assistant</Button>
                   </Box>
@@ -510,7 +539,9 @@ export function RightPanelDemo() {
       </ThemedRightPanel>
 
       <Typography variant="h6" component="h3" sx={{ mt: 2 }}>Detail panel type</Typography>
-      <DetailPanelDemo />
+      <CustomizationPlaygroundContext.Provider value={null}>
+        <DetailPanelDemo />
+      </CustomizationPlaygroundContext.Provider>
 
       <Typography variant="h6" component="h3" sx={{ mt: 2 }}>Bottom panel type</Typography>
       <BottomPanelDemo />

@@ -10,11 +10,10 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
-  type ReactElement,
   type ReactNode,
-  type RefAttributes,
 } from 'react';
 import DragIndicatorOutlinedIcon from '@mui/icons-material/DragIndicatorOutlined';
 import { inflowTokens } from '../../theme/index.js';
@@ -50,10 +49,11 @@ interface ActivePanelRegistration {
 
 let activePanel: ActivePanelRegistration | null = null;
 
-/** Resolves to `never` on a bottom panel, so a right-panel-only prop is a type error there. */
-type RightOnly<P extends ThemedRightPanelPosition, T> = P extends 'bottom' ? never : T;
+/** Right-only options require a known right edge, even for a union-valued position. */
+type RightOnly<P extends ThemedRightPanelPosition, T> = 'bottom' extends P ? never : T;
 
-export interface ThemedRightPanelProps<P extends ThemedRightPanelPosition = ThemedRightPanelPosition> {
+/** Defaults to the original right panel so existing typed props can still be spread into JSX. */
+export interface ThemedRightPanelProps<P extends ThemedRightPanelPosition = 'right'> {
   open: boolean;
   /**
    * Which edge the panel comes from. Use 'bottom' for content that is too wide for the right panel, such as a
@@ -83,7 +83,12 @@ export interface ThemedRightPanelProps<P extends ThemedRightPanelPosition = Them
   'aria-label'?: string;
 }
 
-const ForwardedThemedRightPanel = forwardRef<HTMLDivElement, ThemedRightPanelProps>(
+// The CLI reads the named interface. Discriminate here so JSX and ComponentProps
+// keep each position paired with its allowed props, even when callers spread them.
+export const ThemedRightPanel = forwardRef<
+  HTMLDivElement,
+  ThemedRightPanelProps<'right'> | (ThemedRightPanelProps<'bottom'> & { position: 'bottom' })
+>(
   function ThemedRightPanel(
     {
       open,
@@ -98,7 +103,7 @@ const ForwardedThemedRightPanel = forwardRef<HTMLDivElement, ThemedRightPanelPro
       closeOnNavigation,
       topOffset = 64,
       children,
-      'aria-label': ariaLabel = 'Right panel',
+      'aria-label': ariaLabel = position === 'bottom' ? 'Bottom panel' : 'Right panel',
     },
     ref,
   ) {
@@ -110,21 +115,42 @@ const ForwardedThemedRightPanel = forwardRef<HTMLDivElement, ThemedRightPanelPro
     const [discardOpen, setDiscardOpen] = useState(false);
     const resolvedWidth = width ?? (variant === 'assistant' ? 'medium' : 'wide');
     const [panelWidth, setPanelWidth] = useState(WIDTH_PX[resolvedWidth]);
-    const [panelHeight, setPanelHeight] = useState(DEFAULT_HEIGHT);
+    const [preferredHeight, setPreferredHeight] = useState(DEFAULT_HEIGHT);
+    const [maxHeight, setMaxHeight] = useState(DEFAULT_HEIGHT);
     const [isDragging, setIsDragging] = useState(false);
     const isBottom = position === 'bottom';
-    const maxHeight = useCallback(() => {
-      const available = contained ? panelRef.current?.parentElement?.clientHeight || window.innerHeight : window.innerHeight;
-      return Math.round(available * MAX_HEIGHT_RATIO);
-    }, [contained]);
+    const locksPageScroll = !contained && !isBottom && mode === 'overlay';
+    // Keep the user's preferred height when a short viewport temporarily limits the panel.
+    const minHeight = Math.min(MIN_HEIGHT, maxHeight);
     const clampHeight = useCallback(
-      (height: number) => Math.max(MIN_HEIGHT, Math.min(maxHeight(), height)),
-      [maxHeight],
+      (height: number) => Math.max(minHeight, Math.min(maxHeight, height)),
+      [minHeight, maxHeight],
     );
+    const panelHeight = clampHeight(preferredHeight);
     const [activationGranted, setActivationGranted] = useState(false);
     const visibleOpen = open && activationGranted;
 
     useImperativeHandle(ref, () => panelRef.current!);
+
+    useLayoutEffect(() => {
+      const panel = panelRef.current;
+      if (!visibleOpen || !isBottom || !panel) return;
+
+      // The absolute panel's containing block may be above its immediate parent.
+      const host = contained ? panel.offsetParent ?? panel.parentElement : null;
+      const measure = () => {
+        const available = host?.clientHeight || window.innerHeight;
+        setMaxHeight(Math.round(available * MAX_HEIGHT_RATIO));
+      };
+      measure();
+      window.addEventListener('resize', measure);
+      const observer = host && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+      if (host) observer?.observe(host);
+      return () => {
+        window.removeEventListener('resize', measure);
+        observer?.disconnect();
+      };
+    }, [contained, isBottom, visibleOpen]);
 
     useEffect(() => {
       setPanelWidth(WIDTH_PX[resolvedWidth]);
@@ -141,7 +167,7 @@ const ForwardedThemedRightPanel = forwardRef<HTMLDivElement, ThemedRightPanelPro
     }, [contained, isBottom, mode, panelWidth, visibleOpen]);
 
     useEffect(() => {
-      if (contained || isBottom || mode !== 'overlay' || !visibleOpen) return undefined;
+      if (!locksPageScroll || !visibleOpen) return undefined;
 
       const { body } = document;
       const previousOverflow = body.style.overflow;
@@ -149,7 +175,7 @@ const ForwardedThemedRightPanel = forwardRef<HTMLDivElement, ThemedRightPanelPro
       return () => {
         body.style.overflow = previousOverflow;
       };
-    }, [contained, isBottom, mode, visibleOpen]);
+    }, [locksPageScroll, visibleOpen]);
 
     const requestClose = useCallback(() => {
       if (hasUnsavedChanges) {
@@ -246,7 +272,7 @@ const ForwardedThemedRightPanel = forwardRef<HTMLDivElement, ThemedRightPanelPro
       if (!visibleOpen || contained) return undefined;
 
       const handleKeyDown = (event: KeyboardEvent) => {
-        if (event.key === 'Escape') requestClose();
+        if (event.key === 'Escape' && !event.defaultPrevented) requestClose();
       };
 
       document.addEventListener('keydown', handleKeyDown);
@@ -262,7 +288,7 @@ const ForwardedThemedRightPanel = forwardRef<HTMLDivElement, ThemedRightPanelPro
         if (!dragRef.current) return;
 
         if (isBottom) {
-          setPanelHeight(clampHeight(dragRef.current.startSize + dragRef.current.start - event.clientY));
+          setPreferredHeight(clampHeight(dragRef.current.startSize + dragRef.current.start - event.clientY));
         } else {
           setPanelWidth(
             Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, dragRef.current.startSize + dragRef.current.start - event.clientX)),
@@ -303,17 +329,17 @@ const ForwardedThemedRightPanel = forwardRef<HTMLDivElement, ThemedRightPanelPro
             nextHeight = panelHeight - RESIZE_STEP;
             break;
           case 'Home':
-            nextHeight = MIN_HEIGHT;
+            nextHeight = minHeight;
             break;
           case 'End':
-            nextHeight = maxHeight();
+            nextHeight = maxHeight;
             break;
           default:
             return;
         }
         event.preventDefault();
         event.stopPropagation();
-        setPanelHeight(clampHeight(nextHeight));
+        setPreferredHeight(clampHeight(nextHeight));
         return;
       }
 
@@ -340,6 +366,8 @@ const ForwardedThemedRightPanel = forwardRef<HTMLDivElement, ThemedRightPanelPro
     };
 
     const isOverlay = isBottom || mode === 'overlay';
+    // MUI portals menus, autocomplete lists and the discard dialog at the modal layer.
+    const overlayZIndex = theme.zIndex.modal - 1;
     const canResize = resizable ?? (isBottom || variant !== 'modal');
     const panelContent = typeof children === 'function' ? children({ requestClose }) : children;
     const panelSx = {
@@ -347,7 +375,7 @@ const ForwardedThemedRightPanel = forwardRef<HTMLDivElement, ThemedRightPanelPro
       ...(isBottom
         ? { left: 0, right: 0, bottom: 0, height: panelHeight, maxHeight: contained ? `${MAX_HEIGHT_RATIO * 100}%` : `${MAX_HEIGHT_RATIO * 100}vh` }
         : { top: isOverlay ? 0 : topOffset, right: 0, bottom: 0, width: panelWidth, maxWidth: '100vw' }),
-      zIndex: isOverlay ? theme.zIndex.modal + 1 : variant === 'editor' ? theme.zIndex.appBar + 1 : theme.zIndex.appBar,
+      zIndex: isOverlay ? overlayZIndex : variant === 'editor' ? theme.zIndex.appBar + 1 : theme.zIndex.appBar,
       display: 'flex',
       flexDirection: 'column',
       overflow: isBottom ? 'visible' : 'hidden',
@@ -375,7 +403,7 @@ const ForwardedThemedRightPanel = forwardRef<HTMLDivElement, ThemedRightPanelPro
               sx={{
                 position: contained ? 'absolute' : 'fixed',
                 inset: 0,
-                zIndex: theme.zIndex.modal,
+                zIndex: overlayZIndex - 1,
                 bgcolor: 'rgba(0, 0, 0, 0.5)',
               }}
             />
@@ -389,7 +417,11 @@ const ForwardedThemedRightPanel = forwardRef<HTMLDivElement, ThemedRightPanelPro
             role="complementary"
             aria-label={ariaLabel}
             tabIndex={-1}
-            onKeyDown={contained ? (event) => { if (event.key === 'Escape') requestClose(); } : undefined}
+            onKeyDown={contained ? (event) => {
+              if (event.key !== 'Escape' || event.defaultPrevented) return;
+              event.stopPropagation();
+              requestClose();
+            } : undefined}
             sx={panelSx}
           >
             {canResize && (
@@ -397,8 +429,8 @@ const ForwardedThemedRightPanel = forwardRef<HTMLDivElement, ThemedRightPanelPro
                 role="separator"
                 aria-label="Resize panel"
                 aria-orientation={isBottom ? 'horizontal' : 'vertical'}
-                aria-valuemin={isBottom ? MIN_HEIGHT : MIN_WIDTH}
-                aria-valuemax={isBottom ? maxHeight() : MAX_WIDTH}
+                aria-valuemin={isBottom ? minHeight : MIN_WIDTH}
+                aria-valuemax={isBottom ? maxHeight : MAX_WIDTH}
                 aria-valuenow={isBottom ? panelHeight : panelWidth}
                 tabIndex={0}
                 onKeyDown={handleResizeKeyDown}
@@ -461,6 +493,7 @@ const ForwardedThemedRightPanel = forwardRef<HTMLDivElement, ThemedRightPanelPro
         <ThemedDialog
           open={discardOpen}
           onClose={keepEditing}
+          disableScrollLock={locksPageScroll}
           title="Discard changes?"
           actions={(
             <>
@@ -480,11 +513,4 @@ const ForwardedThemedRightPanel = forwardRef<HTMLDivElement, ThemedRightPanelPro
   },
 );
 
-ForwardedThemedRightPanel.displayName = 'ThemedRightPanel';
-
-// Generic on position so that position="bottom" narrows the right-panel-only props to never.
-export const ThemedRightPanel = ForwardedThemedRightPanel as <
-  P extends ThemedRightPanelPosition = ThemedRightPanelPosition,
->(
-  props: ThemedRightPanelProps<P> & RefAttributes<HTMLDivElement>,
-) => ReactElement | null;
+ThemedRightPanel.displayName = 'ThemedRightPanel';

@@ -8,6 +8,13 @@ import type { PropSchema } from '../PropsPlayground';
 
 const severityOptions: ThemedToastSeverity[] = ['info', 'success', 'warning', 'error'];
 
+const examples: Record<ThemedToastSeverity, { message: string; details?: string }> = {
+  info: { message: 'Sync queued.', details: 'The spring catalog will sync after the current import finishes.' },
+  success: { message: 'Product archived.' },
+  warning: { message: 'Two products need review.' },
+  error: { message: 'Sync failed.', details: 'The import file is missing the SKU column. Add it and retry the sync.' },
+};
+
 const schema: PropSchema[] = [
   { name: 'severity', type: 'select', options: severityOptions },
   { name: 'title', type: 'boolean', label: 'Show title' },
@@ -20,93 +27,64 @@ function isToastSeverity(value: unknown): value is ThemedToastSeverity {
 export function ToastDemo() {
   const [severity, setSeverity] = useState<ThemedToastSeverity>('info');
   const [showTitle, setShowTitle] = useState(false);
-  const [actionCount, setActionCount] = useState(0);
-  const [isPreviewVisible, setPreviewVisible] = useState(true);
-  const [isDismissibleVisible, setDismissibleVisible] = useState(true);
+  const [preview, setPreview] = useState<'visible' | 'details' | 'dismissed' | 'restored'>('visible');
 
   const props = { severity, title: showTitle };
+  const { message, details } = examples[severity];
+  const action = severity === 'success'
+    ? { label: 'Undo', onClick: () => setPreview('restored') }
+    : details
+      ? {
+          label: preview === 'details' ? 'Hide Details' : 'View Details',
+          onClick: () => setPreview(preview === 'details' ? 'visible' : 'details'),
+        }
+      : undefined;
   const codeExample = `import { ThemedToast } from '@inriver/inflow-react';
 
 <ThemedToast
   severity="${severity}"
-${showTitle ? '  title="Changes saved"\n' : ''}  message="Information message."
-  action={{ label: 'View Details', onClick: handleAction }}
-  onClose={handleDismiss}
+${showTitle ? '  title="Catalog"\n' : ''}  message="${message}"
+${action ? `  action={{ label: '${action.label}', onClick: handleAction }}\n` : ''}  onClose={handleDismiss}
 />`;
 
   return (
     <>
       <DemoFrame title="Toast - Interactive">
-        {isPreviewVisible ? (
-          <ThemedToast
-            severity={severity}
-            title={showTitle ? 'Changes saved' : undefined}
-            message="Information message."
-            action={{ label: 'View Details', onClick: () => setActionCount((count) => count + 1) }}
-            onClose={() => setPreviewVisible(false)}
-          />
-        ) : (
-          <Button size="small" variant="text" onClick={() => setPreviewVisible(true)}>
-            Restore toast
-          </Button>
-        )}
+        <Stack spacing={2} sx={{ width: '100%', alignItems: 'flex-start' }}>
+          {preview === 'dismissed' || preview === 'restored' ? (
+            <>
+              {preview === 'restored' && <Typography variant="body2">Product restored to the catalog.</Typography>}
+              <Button size="small" variant="text" onClick={() => setPreview('visible')}>
+                {preview === 'restored' ? 'Archive Again' : 'Restore Toast'}
+              </Button>
+            </>
+          ) : (
+            <ThemedToast
+              severity={severity}
+              title={showTitle ? 'Catalog' : undefined}
+              message={message}
+              action={action}
+              onClose={() => setPreview('dismissed')}
+            />
+          )}
+          {preview === 'details' && <Typography variant="body2">{details}</Typography>}
+          <Typography variant="body2">Change the severity to try a different catalog message.</Typography>
+        </Stack>
       </DemoFrame>
 
       <PropsPlayground
         schema={schema}
         values={props}
         onChange={(values) => {
-          if (isToastSeverity(values.severity)) setSeverity(values.severity);
+          if (isToastSeverity(values.severity) && values.severity !== severity) {
+            setSeverity(values.severity);
+            setPreview('visible');
+          }
           setShowTitle(values.title === true);
         }}
       />
 
       <CodeBlock code={codeExample} language="tsx" />
-
-      <DemoFrame title="All severities">
-        <Stack spacing={2} sx={{ width: '100%' }}>
-          {severityOptions.map((option) => (
-            <ThemedToast
-              key={option}
-              severity={option}
-              title={`${option.charAt(0).toUpperCase()}${option.slice(1)} notification`}
-              message={`This is a ${option} toast message.`}
-            />
-          ))}
-        </Stack>
-      </DemoFrame>
-
-      <DemoFrame title="Action and dismiss">
-        <Stack spacing={2} sx={{ width: '100%', alignItems: 'flex-start' }}>
-          <ThemedToast
-            severity="info"
-            title="Product archived"
-            message="The product is no longer visible in the catalog."
-            action={{ label: 'Undo', onClick: () => setActionCount((count) => count + 1) }}
-          />
-          <Typography variant="body2">Undo selected {actionCount} times.</Typography>
-          {isDismissibleVisible ? (
-            <ThemedToast
-              severity="warning"
-              title="Review required"
-              message="Some changes still need approval."
-              onClose={() => setDismissibleVisible(false)}
-            />
-          ) : (
-            <Button size="small" variant="text" onClick={() => setDismissibleVisible(true)}>
-              Restore dismissible toast
-            </Button>
-          )}
-        </Stack>
-      </DemoFrame>
-
-      <DemoFrame title="Stacked notifications">
-        <Stack spacing={1.5} sx={{ width: '100%', maxWidth: 560 }}>
-          <ThemedToast severity="success" message="Product published." />
-          <ThemedToast severity="info" message="Catalog synchronization is in progress." />
-          <ThemedToast severity="warning" message="Two fields need review." />
-        </Stack>
-      </DemoFrame>
     </>
   );
 }

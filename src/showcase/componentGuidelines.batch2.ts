@@ -36,7 +36,7 @@ export const TEXTFIELD_GUIDELINES: GuidelineSection[] = [
         ['Read-only', 'A value that people can select and copy but not change.'],
         ['Disabled', 'A field that is not available right now.'],
         ['Error', 'A value that cannot be accepted. The error text replaces the helper text.'],
-        ['Small size', 'Inside right panels and other compact surfaces. Medium is the default.'],
+        ['Small size', 'Small is the Inflow default. Use it in right panels and other compact layouts.'],
       ],
     },
   },
