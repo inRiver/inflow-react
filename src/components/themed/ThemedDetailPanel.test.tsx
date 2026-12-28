@@ -6,6 +6,25 @@ import { ThemedDetailPanel, ThemedDetailPanelSection } from './ThemedDetailPanel
 import { ThemedRightPanel } from './ThemedRightPanel';
 
 describe('ThemedDetailPanel', () => {
+  it('compact puts the actions in the header before the close button and has no footer', () => {
+    renderWithInflow(
+      <ThemedDetailPanel
+        compact
+        title="Compare products"
+        subtitle="12 products"
+        onClose={() => undefined}
+        actions={<button>Apply Selection</button>}
+      >
+        Body
+      </ThemedDetailPanel>,
+    );
+
+    const buttons = screen.getAllByRole('button').map((button) => button.textContent || button.getAttribute('aria-label'));
+    expect(buttons).toEqual(['Apply Selection', 'Close detail panel']);
+    expect(screen.getByText('12 products')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Compare products' })).toBeInTheDocument();
+  });
+
   it('renders its title as an h6 and its children in the panel body', () => {
     renderWithInflow(
       <ThemedDetailPanel title="Edit product">
@@ -31,6 +50,49 @@ describe('ThemedDetailPanel', () => {
     renderWithInflow(<ThemedDetailPanel title="Edit product" />);
 
     expect(screen.queryByRole('button', { name: 'Close detail panel' })).not.toBeInTheDocument();
+  });
+
+  it('shows a back arrow before the title only when onBack is provided', () => {
+    const onBack = vi.fn();
+    const { rerender } = renderWithInflow(<ThemedDetailPanel title="Edit product" onBack={onBack} onClose={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(onBack).toHaveBeenCalledOnce();
+    expect(screen.getByRole('button', { name: 'Close detail panel' })).toBeInTheDocument();
+
+    rerender(<ThemedDetailPanel title="Edit product" />);
+    expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();
+  });
+
+  it('names the back arrow from backAriaLabel', () => {
+    const onBack = vi.fn();
+    renderWithInflow(<ThemedDetailPanel title="Query Assistant" onBack={onBack} backAriaLabel="Back to Create Signal" />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Create Signal' }));
+    expect(onBack).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the close button on the title row and the actions in the footer', () => {
+    renderWithInflow(
+      <ThemedDetailPanel
+        title="Edit product"
+        onClose={vi.fn()}
+        actions={
+          <>
+            <Button variant="outlined">Cancel</Button>
+            <Button variant="contained">Save</Button>
+          </>
+        }
+      />,
+    );
+
+    const heading = screen.getByRole('heading', { level: 6, name: 'Edit product' });
+    const close = screen.getByRole('button', { name: 'Close detail panel' });
+    expect(heading.closest('div')?.parentElement).toContainElement(close);
+
+    const buttons = screen.getAllByRole('button').map((button) => button.textContent || button.getAttribute('aria-label'));
+    expect(buttons).toEqual(['Close detail panel', 'Cancel', 'Save']);
   });
 
   it('renders footer actions only when actions are provided', () => {

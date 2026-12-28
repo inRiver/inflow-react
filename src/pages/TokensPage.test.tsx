@@ -43,11 +43,15 @@ describe('TokensPage typography, palette, and shadows', () => {
   it('lists every MUI typography variant with its usage', () => {
     renderWithInflow(<TokensPage />);
 
-    for (const variant of ['h1', 'h6', 'subtitle2', 'body2', 'button', 'overline']) {
-      expect(screen.getByRole('cell', { name: variant })).toBeInTheDocument();
+    // Find each sample by its label before computing accessible names on the row.
+    for (const variant of ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'subtitle1', 'subtitle2', 'body1', 'body2', 'button', 'caption', 'overline']) {
+      const row = screen.getByText(variant, { selector: 'code' }).closest('tr')!;
+      expect(row).toHaveRole('row');
+      expect(row).toHaveAccessibleName(new RegExp(`^${variant} `));
+      expect(within(row).getByRole('cell', { name: variant })).toBeInTheDocument();
+      if (variant === 'body2') expect(row).toHaveTextContent('0.875rem (14px)');
+      if (variant === 'h6') expect(row).toHaveTextContent('Page header and detail panel titles');
     }
-    expect(screen.getByRole('row', { name: /^body2/ })).toHaveTextContent('0.875rem (14px)');
-    expect(screen.getByRole('row', { name: /^h6/ })).toHaveTextContent('Page header and detail panel titles');
   });
 
   it('shows the full MUI palette shades and the Inflow palette', () => {
@@ -86,7 +90,10 @@ describe('TokensPage scoped CSS variables', () => {
     expect(screen.getByRole('heading', { name: 'Scoped CSS variables' })).toBeInTheDocument();
     const variables = screen.getByRole('table', { name: 'Scoped CSS variables' });
     for (const name of ['--infl-primary-color', '--infl-feedback-warning-surface-color', '--infl-toast-surface-color', '--infl-diff-added-bg-color', '--infl-radius-full', '--infl-spacing-xxs', '--infl-grid-row-height', '--infl-shadow-e1', '--infl-font-family']) {
-      expect(within(variables).getByRole('row', { name: new RegExp(`^${name} `) })).toBeInTheDocument();
+      const row = within(variables).getByText(name).closest('tr');
+      expect(row).toHaveRole('row');
+      expect(row).toBeVisible();
+      expect(row).toHaveAccessibleName(new RegExp(`^${name} `));
     }
     expect(screen.getByText(/Override a variable with the provider/)).toHaveTextContent('CSS rule');
     expect(screen.getByText(/Portals normally mount outside/)).toHaveTextContent('do not inherit');

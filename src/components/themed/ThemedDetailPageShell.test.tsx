@@ -1,10 +1,29 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { ThemedDetailPageShell } from '../../index';
+import { ThemedDetailPageShell, type ThemedDetailPageShellProps } from '../../index';
 import { renderWithInflow } from '../../test/renderWithInflow';
 
 describe('ThemedDetailPageShell', () => {
+  it('keeps bottom panels free of right-only props when passing them through the shell', async () => {
+    type PanelProps = NonNullable<ThemedDetailPageShellProps['panel']>['panelProps'];
+    const bottom: PanelProps = { open: true, onClose: vi.fn(), position: 'bottom', 'aria-label': 'Preview' };
+    // @ts-expect-error The shell cannot forward a mode to a bottom panel.
+    const withMode: PanelProps = { ...bottom, mode: 'push' };
+    // @ts-expect-error The shell cannot forward a width to a bottom panel.
+    const withWidth: PanelProps = { ...bottom, width: 'wide' };
+    // @ts-expect-error The shell cannot forward a top offset to a bottom panel.
+    const withOffset: PanelProps = { ...bottom, topOffset: 48 };
+    expect([withMode, withWidth, withOffset]).toHaveLength(3);
+
+    renderWithInflow(
+      <ThemedDetailPageShell panel={{ panelProps: bottom, detailProps: { title: 'Preview' } }}>
+        <main>Product details</main>
+      </ThemedDetailPageShell>,
+    );
+    expect(await screen.findByRole('complementary', { name: 'Preview' })).toHaveStyle({ bottom: '0px' });
+  });
+
   it.each(['light', 'dark'] as const)('renders page and controlled panel in %s mode', async (mode) => {
     const onClose = vi.fn();
     const ref = createRef<HTMLDivElement>();

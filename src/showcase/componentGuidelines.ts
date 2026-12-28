@@ -1,5 +1,8 @@
 import type { GuidelineSection } from './GuidelineSections';
 
+export * from './componentGuidelines.batch1';
+export * from './componentGuidelines.batch2';
+
 /*
  * Guideline content for the component pages. Every component uses the same headings, in this order,
  * where they apply: When to use, When not to use, Where actions go (surfaces that host actions),
@@ -60,7 +63,7 @@ export const PAGE_HEADER_GUIDELINES: GuidelineSection[] = [
     rules: [
       'Breadcrumbs: show the page location inside the header and replace a back action.',
       'ThemedAppNav: navigation between product areas, outside the page header.',
-      'Dialog and panels: place their own actions in their own footers, not in the page header.',
+      'Dialog and panels: place their own actions in the dialog footer, the right panel footer or the bottom panel header, not in the page header.',
     ],
   },
 ];
@@ -79,7 +82,7 @@ export const DIALOG_GUIDELINES: GuidelineSection[] = [
       'For non-critical messages. Use a Toast or Snackbar, or an inline Alert.',
       'For longer forms or detail that benefit from keeping the page visible. Use a right panel.',
       'For tasks that need a whole page of their own.',
-      'To open another dialog from a dialog.',
+      'Avoid opening a dialog from a dialog. If it is necessary, never stack more than two.',
     ],
   },
   {
@@ -104,6 +107,219 @@ export const DIALOG_GUIDELINES: GuidelineSection[] = [
       'Right panel: longer tasks that keep the page in view.',
       'Toast and Snackbar: low-priority confirmation that does not block.',
       'Alert: a persistent message inside the page.',
+    ],
+  },
+];
+
+const PANEL_ACTION_RULES = [
+  'Right panel: the close X sits at the top right, in line with the title. Actions sit at the bottom right in a pinned footer. Cancel is always required.',
+  'Right panel: order actions by priority from the right edge. The filled primary is furthest right and Cancel, the outlined action, sits to its left. Use one filled primary per surface.',
+  'Bottom panel: the actions sit at the top right of the header, before the X, as small outlined primary buttons. There is no footer and no filled primary.',
+  'Bottom panel: there is no Cancel, because the panel is non-blocking and the X dismisses it.',
+  'Disable the primary while mandatory fields are empty, and enable it once they are filled.',
+  CAPITALIZATION_RULE,
+];
+
+export const RIGHT_PANEL_GUIDELINES: GuidelineSection[] = [
+  {
+    heading: 'Panel types',
+    intro:
+      'There are two different panels. The right panel opens beside the page and is for forms and assistants. The bottom panel comes up over the page and is for content that is too wide for the right panel. Do not use one in place of the other.',
+    table: {
+      columns: ['Type', 'Opens from', 'Use for', 'Built with'],
+      rows: [
+        ['Right panel: detail panel', 'Right edge', 'Editing or creating a record: title row, scrollable sections and a pinned footer.', 'ThemedDetailPanel inside ThemedRightPanel'],
+        ['Right panel: assistant', 'Right edge', 'Assistant conversations.', 'ThemedChatPanel inside ThemedRightPanel'],
+        ['Bottom panel', 'Bottom edge', 'Wide content such as a table with many columns.', 'Compact ThemedDetailPanel inside ThemedRightPanel with position="bottom"'],
+      ],
+    },
+  },
+  {
+    heading: 'When to use',
+    rules: [
+      'Right panel: for assistants, query editors and creation forms that users work on alongside the page.',
+      'Right panel, push: when the page should stay visible and interactive.',
+      'Right panel, overlay: when the task needs focus and the page should be blocked.',
+      'Bottom panel: when the content is too wide for the right panel, such as a table with many columns, and the page should stay visible behind it.',
+    ],
+  },
+  {
+    heading: 'When not to use',
+    rules: [
+      'Either panel: for a short confirmation or a decision that must block the page. Use a Dialog.',
+      'Either panel: for tasks that need a whole page of their own.',
+      'Either panel: to open a second panel next to the first. Only one panel can be open at a time.',
+      'Bottom panel: when the content fits in the right panel, or for a form. Use the right panel.',
+      'Right panel: for wide tables. Use the bottom panel.',
+    ],
+  },
+  {
+    heading: 'Where actions go',
+    rules: PANEL_ACTION_RULES,
+  },
+  {
+    heading: 'Core rules',
+    intro: 'The right panel and the bottom panel follow different rules. Each row shows how they differ, or says when they are the same.',
+    table: {
+      columns: ['Property', 'Right panel', 'Bottom panel'],
+      rows: [
+        ['Opens from', 'The right edge, beside the page.', 'The bottom edge, over the page.'],
+        ['Dismiss', 'X button top right, in line with the title, and a Cancel button in the footer.', 'X button top right, in line with the title. No Cancel.'],
+        ['Actions', 'Bottom right in a pinned footer. Cancel to the left of the primary.', 'Top right of the header, before the X. Small outlined primary buttons, no footer, no Cancel.'],
+        ['Edge', 'A 1px border separates the panel from the content behind it.', 'A 1px border separates the panel from the page. No drop shadow.'],
+        [
+          'Layout',
+          'Push: sits below the global header, content shifts left, no backdrop. Overlay: covers the global header and the full viewport with a 50% black backdrop, and nothing is pushed.',
+          'Sits over the page. There is no push mode and no backdrop.',
+        ],
+        [
+          'Background scroll',
+          'Push: the background stays interactive. Overlay: background scroll is locked while the panel is open.',
+          'The page stays interactive and scroll is not locked.',
+        ],
+        [
+          'Size',
+          'Width presets: narrow 320px, medium 400px, wide 520px. Assistants: 400px by default. Query editor and creation panels: 520px. Drag the left edge to resize, where allowed.',
+          'Starts at 360px when space permits. The upper limit is 90% of the viewport or container height.',
+        ],
+        [
+          'Resize handle',
+          'Vertical separator on the left edge. Left and Right arrow keys, Home and End.',
+          'Small pill with a dotted grip centered on the top edge. Up and Down arrow keys, Home and End. No highlight line when dragged.',
+        ],
+        [
+          'Persistence',
+          'The assistant panel stays open until the user closes it. Conversation history does not persist between sessions. This is how the system works today and may change later.',
+          'Stays open until the user closes it.',
+        ],
+        [
+          'Unsaved state',
+          'Dismissing a panel with unsaved content shows a confirmation. Title: "Discard changes?" Body: "Your progress will be lost." Actions: Discard (secondary) and Keep Editing (primary).',
+          'The same confirmation, if the panel holds unsaved content.',
+        ],
+        [
+          'One panel at a time',
+          'Only one panel can be open at a time. Opening a second while unsaved content exists shows "Discard changes?", then replaces the current panel.',
+          'The same rule applies across both types.',
+        ],
+        [
+          'Secondary views',
+          'A CTA inside a panel can open a secondary view in place of the original, at the same width, with a back arrow in the header to return.',
+          'Not used.',
+        ],
+      ],
+    },
+  },
+  {
+    heading: 'Right panel widths',
+    table: {
+      columns: ['Preset', 'Width'],
+      rows: [
+        ['Narrow', '320px'],
+        ['Medium', '400px'],
+        ['Wide', '520px'],
+      ],
+    },
+  },
+  {
+    heading: 'Bottom panel',
+    intro: 'These rules apply only to the bottom panel. See Core rules for how it differs from the right panel.',
+    rules: [
+      'It comes up from the bottom edge and sits over the page. There is no backdrop and no scroll lock, so the page stays visible and interactive. It has no push mode.',
+      'Users drag the top edge up or down to change its height. The keyboard separator uses the Up, Down, Home and End keys.',
+      'The preferred height is 360px and the usual minimum is 200px. Both are limited to 90% of the available height, including in a contained panel.',
+      'Use mode, width and topOffset only on right panels. If the position can change, supply these options only in the right panel branch.',
+      'Use the compact detail panel. The title is smaller than the page title, with an optional caption such as a count. The actions sit at the top right of the header, before the X, with outlined primary buttons. Use small buttons. There is no footer.',
+      'Do not add a Cancel button. The X dismisses the panel, so Cancel would do the same thing. This is the one exception to the Cancel-always rule.',
+      'Put wide content such as tables in an area that scrolls horizontally and vertically inside the panel, so the header stays in place.',
+    ],
+  },
+  {
+    heading: 'Secondary views',
+    intro: 'Right panel only.',
+    rules: [
+      'A CTA inside the panel can open a secondary view in place of the original, at the same width.',
+      'Show a back arrow in the header with onBack. The X stays at the top right.',
+    ],
+  },
+  {
+    heading: 'Panel scenarios',
+    intro:
+      'Panels are either push panels (no backdrop, content shifts left) or overlay panels (backdrop, covers the global header, no push).',
+    table: {
+      columns: ['Panel', 'Type', 'Trigger', 'Width', 'Behavior'],
+      rows: [
+        [
+          'Query editor',
+          'Push',
+          'Global header search bar',
+          '520px',
+          'Pushes content left, no backdrop. Drag handle to resize. Closes on navigation.',
+        ],
+        [
+          'Assistant',
+          'Push',
+          'Global header icon',
+          '400px',
+          'Pushes content left, no backdrop. Drag handle and width presets.',
+        ],
+        [
+          'Content onboarding assistant',
+          'Push',
+          'Upload action when unstructured data is detected',
+          '400px',
+          'Pushes content left, no backdrop. If the user selects Export data, a table view appears to the left of the panel.',
+        ],
+        [
+          'Expression assistant',
+          'Push',
+          'Expression field action',
+          '400px',
+          'Pushes content left, no backdrop. Drag handle and width presets.',
+        ],
+        [
+          'Enrich assistant',
+          'Push',
+          'Enrich action',
+          '400px',
+          'Pushes content left, no backdrop. Drag handle and width presets.',
+        ],
+        [
+          'Create signal',
+          'Overlay',
+          'Page header CTA',
+          '520px',
+          'Covers the global header, backdrop. Assistant and form inside the panel. On save, the signal appears in the table and the panel closes.',
+        ],
+        [
+          'Create project',
+          'Overlay',
+          'Page header CTA',
+          '520px',
+          'Covers the global header, backdrop. On save: "[Project name] created. Open it now?" Confirm navigates to the project page. Dismiss stays on the current page.',
+        ],
+        [
+          'Create project from signal',
+          'Overlay',
+          'Table row CTA',
+          '520px',
+          'Covers the global header, backdrop. On save: "[Project name] created. Open it now?" Confirm navigates. Dismiss stays. The signal becomes read-only once the project is linked.',
+        ],
+        [
+          'Query assistant',
+          'Nested in an overlay',
+          'Inside the signal creation panel',
+          '520px (inherited)',
+          'Nested inside the signal creation panel and inherits 520px. Back arrow in the header to return. On Apply, closes back to the signal panel.',
+        ],
+      ],
+    },
+  },
+  {
+    heading: 'Related',
+    rules: [
+      'Chat Panel: the assistant content placed inside the right panel.',
+      'Dialog: short decisions that block the page.',
     ],
   },
 ];
@@ -141,6 +357,32 @@ export const DIALOG_ACCESSIBILITY: GuidelineSection[] = [
     heading: KNOWN_ISSUES,
     rules: [
       'ThemedDialog labels its close icon button "close" in lowercase. The panels use "Close detail panel" and "Close chat panel".',
+    ],
+  },
+];
+
+export const RIGHT_PANEL_ACCESSIBILITY: GuidelineSection[] = [
+  {
+    heading: 'Current behavior',
+    rules: [
+      'The panel is a "complementary" landmark. The default accessible name is "Right panel" or "Bottom panel". Use aria-label to give it a specific name.',
+      'Opening a panel moves focus inside it unless it is contained. A contained panel leaves focus in place and handles Esc only when focus is inside it.',
+      'Esc closes the panel, or opens the discard dialog when there are unsaved changes.',
+      'The resize handle is a keyboard separator that exposes its value and responds to Arrow, Home and End keys.',
+      'Overlay mode hides the backdrop from assistive technology and locks page scroll. The bottom panel has no backdrop and does not lock scroll.',
+      'In the bottom panel the resize separator is horizontal and uses the Up, Down, Home and End keys.',
+      'The detail panel title is a heading and its close button is named "Close detail panel". The back arrow, when onBack is set, is named "Back" and sits before the title.',
+      'Actions are real buttons in DOM order: Cancel, then the primary action. They sit in the footer, or in the header of a bottom panel, which has no Cancel. A disabled primary action is removed from the tab order, so tell people which fields are required.',
+    ],
+  },
+  {
+    heading: KNOWN_ISSUES,
+    rules: [
+      'Overlay mode does not trap focus and is not announced as a dialog, so Tab can reach the page behind it.',
+      'Focus is not returned to the control that opened the panel when it closes.',
+      'A panel outside a container listens for Esc on the document, so it can close while focus is in the page content.',
+      'The detail panel title is an h6, which can skip heading levels on pages that use an h1.',
+      'The Cancel-always rule is a convention. The actions slot accepts any content.',
     ],
   },
 ];

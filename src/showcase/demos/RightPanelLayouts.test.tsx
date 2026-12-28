@@ -1,11 +1,11 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderWithInflow } from '../../test/renderWithInflow';
-import { RightPanelPatternDemo } from './RightPanelPatternDemo';
+import { RightPanelLayouts } from './RightPanelLayouts';
 
-describe('RightPanelPatternDemo', () => {
+describe('RightPanelLayouts', () => {
   it.each(['light', 'dark'] as const)('demonstrates push, overlay and chat layouts in %s mode', async (mode) => {
-    renderWithInflow(<RightPanelPatternDemo />, { providerProps: { mode } });
+    renderWithInflow(<RightPanelLayouts />, { providerProps: { mode } });
     expect(screen.getByText('Push, overlay and chat layouts')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Open push panel' }));
     let panel = await screen.findByRole('complementary', { name: 'Layout example panel' });
@@ -36,7 +36,7 @@ describe('RightPanelPatternDemo', () => {
   });
 
   it('reserves room for the viewport-fixed push and chat panels so the preview content never collapses', () => {
-    renderWithInflow(<RightPanelPatternDemo />);
+    renderWithInflow(<RightPanelLayouts />);
     const stage = screen.getByTestId('push-preview-stage');
 
     // Live panel width (CSS var, so it tracks user resizing) plus a 360px usable content width.

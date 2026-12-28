@@ -5,13 +5,32 @@ All notable changes to `@inriver/inflow-react` are documented here. This project
 ## [Unreleased]
 
 ### Added
+- Showcase-only: headed Guidelines and Accessibility sections for Button, Tooltip, Alert, Toast, Snackbar, Tabs, Switch, Checkbox, Radio, Select, Autocomplete, Text Field, Menu, Toggle Button, Checkbox Group and Radio Group. Every page uses the same layout (When to use, When not to use, Variants, Where actions go, Behavior, Content, Choosing between, Do and don't, Related), and a test enforces the order. Each Accessibility section lists current behavior and known issues taken from the code.
+- Added `position="bottom"` to `ThemedRightPanel` for wide content. It opens over the page without a backdrop or scroll lock. Resize it from the top edge with the pointer or the Up, Down, Home and End keys (library-facing).
+- Bottom panels render on the server and keep the resize handle's accessible range in sync with the viewport or container (library-facing).
+- `ThemedRightPanel` and `ThemedDetailPageShell` accept `mode`, `width` and `topOffset` only when the panel is known to open on the right. Omitting `position` still defaults to the right (library-facing).
+- Added a `contained` prop to `ThemedRightPanel`: positions the panel inside its nearest positioned ancestor instead of the viewport, for mock pages and embedded surfaces. A contained panel does not take focus on open, ignores the one-panel-at-a-time rule and closes on Esc only while focus is inside it (library-facing).
+- Added `compact` and `subtitle` props to `ThemedDetailPanel`: a smaller title with a caption, actions in the header before the close X, no footer and edge-to-edge content, for the bottom panel (library-facing).
+- Showcase-only: the Panels page has a "Bottom panel type" demo (a bottom panel open on a mock page with an AG Grid), and the guidelines compare the right panel and the bottom panel side by side (Panel types, Core rules, a Bottom panel section).
+- Added optional `onBack` and `backAriaLabel` props to `ThemedDetailPanel`: a back arrow before the title, for a secondary view that replaces the original in place; `backAriaLabel` names the arrow and defaults to "Back" (library-facing).
+- Added optional `onBack` and `backAriaLabel` props to `ThemedChatPanel`, for an assistant nested in another panel; the back arrow sits before the assistant pill (library-facing).
+- Showcase-only: the Panels page has headed guidelines and Accessibility notes: Panel types, When to use, When not to use, Where actions go, the Core rules, Panel widths, Secondary views and Panel scenarios tables from the Right Panel Specs worksheet, and known issues.
+- Showcase-only: a "Create signal" Right Panel scenario (a 520px overlay with a disabled primary until the name is filled and a nested Query Assistant with a back arrow), and a Detail Panel secondary view.
 - Added an optional `icon` prop to `ThemedPageHeader`: a decorative icon in the circle before the title, shown when there is no `onBack`, for pages that use breadcrumbs instead of a back action (library-facing).
 - Showcase-only: component pages can show headed Guidelines and Accessibility sections (When to use, When not to use, Where actions go, Content, Related) with rule lists and tables, through `guidelineSections` and `accessibilitySections` in the demo registry.
 - Showcase-only: Page Header and Dialog pages have headed guidelines for when to use each, where actions go, breadcrumbs (they list every page above the current one and replace a back action) and content, plus component-specific Accessibility notes with known issues.
 - Showcase-only: `DESIGN.md` documents action placement for the page header, page body, dialog and panels.
 
 ### Changed
-- Showcase-only: the Capitalization page has a "Panel Titles" row (Title Case, for example "Edit Product"), next to Modals (sentence case).
+- Showcase-only: the Panels page now includes the Detail Panel and Right Panel Pattern examples. Both `#/components/detailpanel` and `#/components/rightpanelpattern` redirect to `#/components/rightpanel`.
+- Showcase-only: the panel examples preserve edits across secondary views and clear the bottom panel's selection on close.
+- Showcase-only: the Toast demo shows one banner at a time and separates viewing details from undoing an archive.
+- Showcase-only: the Text Field guidelines identify small as the default size.
+- Overlay panels now sit below their dropdowns and discard dialogs so those controls remain interactive (library-facing).
+- Closing an overlay panel with its discard dialog open restores page scrolling (library-facing).
+- Showcase-only: the Dialog guideline for opening a dialog from a dialog now says to avoid it and never stack more than two.
+- Showcase-only: the Capitalization page has "Radio Labels", "Toggle Button Labels", "Select Options", "Helper Text" and "Tabs" (all sentence case) and "Panel Titles" (Title Case, for example "Edit Product") rows, next to Modals (sentence case). The Error Messages example is now generic text.
+- Showcase-only: right panel and detail panel demos use small text fields, a Cancel and a primary in the footer (disabled until mandatory fields are filled) and Title Case button labels.
 - Showcase-only: the default Actions guideline no longer says "sentence-case labels", which contradicted the Capitalization page (buttons use Title Case). The Page Header demo labels follow it ("Save Changes"), and the Dialog demo title is sentence case ("Dialog title").
 - Showcase-only: the Page Header demo's breadcrumb example shows a page icon in the circle instead of a back arrow.
 -`ThemedDialog` title bar is shorter: vertical padding went from 24px to 12px (the title bar is about 64px tall instead of 88px). Side padding, title size and the close button are unchanged. This is a visual change for every consumer of `ThemedDialog` (library-facing).

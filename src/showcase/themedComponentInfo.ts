@@ -60,7 +60,7 @@ export const THEMED_COMPONENT_INFO: Record<string, ThemedComponentInfo> = {
   },
   detailpageshell: {
     themedName: 'ThemedDetailPageShell',
-    reason: 'Composes page content with a controlled Inflow right-side detail panel.',
+    reason: 'Composes page content with a controlled detail panel on the right or bottom edge.',
   },
   dialog: {
     themedName: 'ThemedDialog',
@@ -87,7 +87,7 @@ export const THEMED_COMPONENT_INFO: Record<string, ThemedComponentInfo> = {
   },
   rightpanel: {
     themedName: 'ThemedRightPanel',
-    reason: 'Provides the Inflow slide-in push or overlay panel foundation with resizing and composed content.',
+    reason: 'Provides a resizable right panel in push or overlay mode, or a non-blocking bottom panel for wide content.',
   },
   stepper: {
     themedName: 'ThemedStepper',

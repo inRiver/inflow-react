@@ -55,6 +55,8 @@ export const router = createHashRouter(
         children: [
           { index: true, element: <LandingPage /> },
           ...docsRoutes,
+          { path: 'components/rightpanelpattern', element: <Navigate to="/components/rightpanel" replace /> },
+          { path: 'components/detailpanel', element: <Navigate to="/components/rightpanel" replace /> },
           { path: 'components/:componentName', element: <ComponentPage /> },
         { path: 'examples/dashboard', element: <DashboardScreen /> },
         { path: 'examples/login', element: <LoginScreen /> },

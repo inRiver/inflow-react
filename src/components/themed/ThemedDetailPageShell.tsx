@@ -1,8 +1,11 @@
 import { Box } from '@mui/material';
 import type { BoxProps } from '@mui/material';
-import { forwardRef, type ReactNode } from 'react';
+import { forwardRef, type ComponentProps, type ReactNode } from 'react';
 import { ThemedDetailPanel, type ThemedDetailPanelProps } from './ThemedDetailPanel.js';
-import { ThemedRightPanel, type ThemedRightPanelProps } from './ThemedRightPanel.js';
+import { ThemedRightPanel } from './ThemedRightPanel.js';
+
+// Omit the shell-owned fields separately on each position to preserve the discriminant.
+type ShellPanelProps<T> = T extends unknown ? Omit<T, 'children' | 'key' | 'ref'> : never;
 
 export interface ThemedDetailPageShellProps extends Omit<BoxProps, 'children'> {
   /** Main page content; applications own its landmarks and layout. */
@@ -13,7 +16,7 @@ export interface ThemedDetailPageShellProps extends Omit<BoxProps, 'children'> {
    * also applying that variable to an ancestor or the content will be pushed twice.
    */
   panel?: {
-    panelProps: Omit<ThemedRightPanelProps, 'children'>;
+    panelProps: ShellPanelProps<ComponentProps<typeof ThemedRightPanel>>;
     detailProps: Omit<ThemedDetailPanelProps, 'onClose'>;
   };
 }

@@ -135,6 +135,25 @@ Most public exports are available from `@inriver/inflow-react`; AG Grid theme pa
 | Picker localization | `InflowLocalizationProvider`, `InflowLocalizationProviderProps` | `@inriver/inflow-react/datetime/client` |
 The components are thin MUI wrappers. See the [live showcase](https://inriver.github.io/inflow-react/) for behavior and props.
 
+### Panel positions
+
+`ThemedRightPanel` opens on the right by default. Use `position="bottom"` for wide content that should leave the page interactive. Only a right panel accepts `mode`, `width` and `topOffset`. The same rule applies to `ThemedDetailPageShell` through `panel.panelProps`.
+
+For a position chosen at runtime, keep the options with their position. TypeScript can then check each branch before the props are spread.
+
+```tsx
+import type { ComponentProps } from 'react';
+import { ThemedRightPanel } from '@inriver/inflow-react';
+
+const panelProps: ComponentProps<typeof ThemedRightPanel> = showWideTable
+  ? { position: 'bottom', open, onClose }
+  : { position: 'right', mode: 'push', width: 'wide', open, onClose };
+
+<ThemedRightPanel {...panelProps}>{content}</ThemedRightPanel>
+```
+
+`ThemedRightPanelProps` defaults to the right panel for existing consumers. Use `ThemedRightPanelProps<'bottom'>` for bottom-specific options. A `contained` panel sizes itself within its positioned ancestor and handles Escape only when focus is inside it. Set `isolation: isolate` on that ancestor to keep the embedded panel below page overlays.
+
 ## Theming and tokens
 
 Use `inflowTokens` for custom surfaces that are not MUI components. Prefer the MUI theme for normal MUI components.
